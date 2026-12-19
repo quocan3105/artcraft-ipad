@@ -1,6 +1,8 @@
 # Triển khai Craft Studio iPad lên GitHub Pages.
 # Ưu tiên bản tối ưu iPad Pro 2020 (release ipad-latest ở fork quocan3105/*);
 # nếu fork chưa build xong thì tự lùi về bản web chính thức mới nhất của storytold/*.
+# Lịch chạy mỗi giờ: nếu phiên bản trên cloud chưa thay đổi so với versions.txt đang chạy
+# thì bỏ qua tải/upload/deploy để tiết kiệm phút Actions (kết thúc ~5s).
 name: Deploy ArtCraft iPad hub
 
 on:
@@ -13,7 +15,7 @@ on:
         required: false
         default: "false"
   schedule:
-    - cron: "0 3 * * 1" # thứ Hai hằng tuần: tự cập nhật bản mới
+    - cron: "15 * * * *" # mỗi giờ phút 15: tự deploy khi có bản build mới
 
 permissions:
   contents: read
@@ -27,44 +29,82 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download custom iPad builds (with upstream fallback)
+      - id: check
+        name: Check release versions
         run: |
           set -euo pipefail
-          fetch_with_fallback() { # fork_repo fork_pattern upstream_repo upstream_pattern dest label
-            local fork_repo=$1 fork_pat=$2 up_repo=$3 up_pat=$4 dest=$5 label=$6
+          stamp_for() { # fork_repo fork_asset upstream_repo label
+            local fork_repo=$1 fork_asset=$2 up_repo=$3 label=$4
+            if [[ "${{ inputs.use_upstream_only }}" != "true" ]]; then
+              local ts
+              ts=$(gh release view ipad-latest -R "$fork_repo" --json assets --jq ".assets[] | select(.name==\"$fork_asset\") | .updatedAt" 2>/dev/null || true)
+              if [[ -n "$ts" ]]; then
+                echo "${label}-ipad-2020@${ts}"
+                return
+              fi
+            fi
+            local tag
+            tag=$(gh release list -R "$up_repo" --exclude-pre-releases --exclude-drafts -L 1 --json tagName --jq '.[0].tagName' 2>/dev/null || echo "latest")
+            echo "${label}-upstream@${tag}"
+          }
+          p_stamp=$(stamp_for quocan3105/photocraft 'photocraft-web-ipad.zip' storytold/photocraft photocraft)
+          v_stamp=$(stamp_for quocan3105/vectorcraft 'vectorcraft-web-ipad.zip' storytold/vectorcraft vectorcraft)
+          desired="${p_stamp} · ${v_stamp}"
+          echo "DESIRED=$desired" >> "$GITHUB_ENV"
+          echo "Desired stamp: $desired"
+
+          if [[ "${{ github.event_name }}" == "schedule" ]]; then
+            live=$(curl -fsSL "https://quocan3105.github.io/artcraft-ipad/versions.txt" 2>/dev/null | tr -d '\r\n' || true)
+            echo "Live stamp:    $live"
+            if [[ "$live" == "$desired" ]]; then
+              echo "No change detected; skipping download and deploy."
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Download custom iPad builds (with upstream fallback)
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          fetch_with_fallback() { # fork_repo fork_pattern upstream_repo upstream_pattern dest
+            local fork_repo=$1 fork_pat=$2 up_repo=$3 up_pat=$4 dest=$5
             mkdir -p dl/$dest _site/$dest
-            local src=""
             if [[ "${{ inputs.use_upstream_only }}" != "true" ]] && gh release download ipad-latest -R "$fork_repo" -p "$fork_pat" -D dl/$dest 2>/dev/null; then
-              src="${label}-ipad-2020"
+              echo "Fetched $fork_repo ($fork_pat)" >&2
             else
               rm -f dl/$dest/*.zip
               gh release download -R "$up_repo" -p "$up_pat" -D dl/$dest
-              src="$(basename "$(ls dl/$dest/*.zip)" .zip)-upstream"
+              echo "Fetched upstream $up_repo ($up_pat)" >&2
             fi
             unzip -q dl/$dest/*.zip -d dl/$dest/x
             local inner; inner=$(find dl/$dest/x -mindepth 1 -maxdepth 1 -type d | head -n1)
             cp -a "$inner"/. _site/$dest/
-            echo "$src"
           }
           cp -a site/. _site/
-          p=$(fetch_with_fallback quocan3105/photocraft 'photocraft-web-ipad.zip' storytold/photocraft 'photocraft-web-*.zip' photo photocraft)
-          v=$(fetch_with_fallback quocan3105/vectorcraft 'vectorcraft-web-ipad.zip' storytold/vectorcraft 'vectorcraft-web-*.zip' vector vectorcraft)
-          echo "$p · $v" > _site/versions.txt
+          fetch_with_fallback quocan3105/photocraft 'photocraft-web-ipad.zip' storytold/photocraft 'photocraft-web-*.zip' photo
+          fetch_with_fallback quocan3105/vectorcraft 'vectorcraft-web-ipad.zip' storytold/vectorcraft 'vectorcraft-web-*.zip' vector
+          echo "$DESIRED" > _site/versions.txt
           touch _site/.nojekyll
           cat _site/versions.txt
           du -sh _site/* | sort -h
 
-      - uses: actions/upload-pages-artifact@v3
+      - if: steps.check.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
     needs: build
+    if: needs.build.outputs.changed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
