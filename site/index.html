@@ -2,62 +2,79 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="ArtCraft iPad">
+  <meta name="apple-mobile-web-app-title" content="Craft Studio">
   <meta name="theme-color" content="#1e1e1e">
   <link rel="apple-touch-icon" href="icons/photocraft-256.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>ArtCraft cho iPad</title>
+  <title>Craft Studio iPad</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; height: 100%; background: #1e1e1e; color: #e8e8e8;
+    html, body { margin: 0; min-height: 100%; background: #1e1e1e; color: #e8e8e8;
       font: 17px -apple-system, system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
     body { padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
       max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-      display: flex; flex-direction: column; align-items: center; gap: 28px; }
-    h1 { font-weight: 600; margin: 24px 0 0; font-size: 28px; }
+      display: flex; flex-direction: column; align-items: center; gap: 22px; }
+    h1 { font-weight: 600; margin: 18px 0 0; font-size: 28px; }
+    .profile { color: #9ec5ff; font-size: 14px; background: #232c38; padding: 6px 14px; border-radius: 999px; text-align: center; }
     .apps { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; }
-    a.app { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 240px;
-      padding: 28px 16px; border-radius: 22px; background: #2b2b2b; color: inherit; text-decoration: none;
-      transition: transform .12s, background .12s; }
-    a.app:active { transform: scale(.96); background: #353535; }
-    a.app img { width: 128px; height: 128px; }
+    a.app { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 250px;
+      padding: 26px 18px; border-radius: 22px; background: #2b2b2b; color: inherit; text-decoration: none;
+      border: 1px solid #383838; transition: transform .12s, background .12s, border-color .12s; }
+    a.app:active { transform: scale(.96); background: #353535; border-color: #555; }
+    a.app img { width: 120px; height: 120px; }
     a.app b { font-size: 21px; }
-    a.app span { color: #a8a8a8; font-size: 15px; text-align: center; }
-    .opts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 15px; }
-    .opts a { color: #9cc4ff; padding: 10px 14px; border-radius: 10px; background: #262f3a; text-decoration: none; }
-    #diag { width: 100%; max-width: 620px; background: #252525; border-radius: 14px; padding: 14px 18px;
-      font: 14px ui-monospace, Menlo, monospace; color: #bdbdbd; line-height: 1.6; -webkit-user-select: text; user-select: text; }
+    a.app span { color: #b0b0b0; font-size: 14px; text-align: center; line-height: 1.4; }
+    .opts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; font-size: 14px; max-width: 680px; }
+    .opts a, .opts button { color: #9cc4ff; padding: 10px 14px; border-radius: 10px; background: #262f3a;
+      text-decoration: none; border: 1px solid #334254; font: inherit; cursor: pointer; }
+    .opts button { color: #ffd480; background: #332c20; border-color: #4d4029; }
+    #diag { width: 100%; max-width: 660px; background: #252525; border-radius: 14px; padding: 14px 18px;
+      font: 14px ui-monospace, Menlo, monospace; color: #bdbdbd; line-height: 1.65; -webkit-user-select: text; user-select: text; }
     #diag .ok { color: #7bd88f; } #diag .warn { color: #ffcc66; } #diag .bad { color: #ff7a7a; }
-    footer { color: #777; font-size: 13px; text-align: center; max-width: 620px; }
+    .tips { width: 100%; max-width: 660px; background: #232323; border: 1px solid #323232; border-radius: 14px;
+      padding: 14px 18px; font-size: 14px; color: #c4c4c4; line-height: 1.55; }
+    .tips b { color: #e8e8e8; }
+    footer { color: #808080; font-size: 13px; text-align: center; max-width: 660px; line-height: 1.5; }
   </style>
 </head>
 <body>
-  <h1>ArtCraft cho iPad</h1>
+  <h1>Craft Studio iPad</h1>
+  <div class="profile">iPad Pro 2020 (A12Z · 6 GB RAM) · iPadOS 27 · Apple Pencil 2 · Magic Keyboard</div>
   <div class="apps">
-    <a class="app" href="photo/">
-      <img src="icons/photocraft-256.png" alt="">
-      <b>PhotoCraft</b>
-      <span>Sửa ảnh: layer, mask, chữ, file PSD</span>
-    </a>
     <a class="app" href="vector/">
       <img src="icons/vectorcraft-256.png" alt="">
       <b>VectorCraft</b>
-      <span>Vẽ vector, hỗ trợ Apple Pencil</span>
+      <span>Giữ giao diện Illustrator desktop · Apple Pencil 2 (áp lực + độ nghiêng) · phím tắt Magic Keyboard</span>
+    </a>
+    <a class="app" href="photo/">
+      <img src="icons/photocraft-256.png" alt="">
+      <b>PhotoCraft</b>
+      <span>Layer, mask, PSD · trần RAM 1800 MiB · Pencil 2 (240 Hz + chống chạm tay) · Cmd/Ctrl protected</span>
     </a>
   </div>
   <div class="opts">
-    <a href="photo/?webgl">PhotoCraft (WebGL2)</a>
-    <a href="photo/?cpu">PhotoCraft (CPU)</a>
+    <a href="vector/?scale=1.15">VectorCraft (UI 115%)</a>
+    <a href="photo/?scale=1.15">PhotoCraft (UI 115%)</a>
     <a href="vector/?webgl">VectorCraft (WebGL2)</a>
+    <a href="photo/?webgl">PhotoCraft (WebGL2)</a>
+    <button id="clearCache" type="button">Cập nhật bộ nhớ đệm</button>
   </div>
   <div id="diag">Đang kiểm tra trình duyệt…</div>
-  <footer>Bản chính thức chưa chỉnh sửa (giai đoạn 1 – baseline). Mở/lưu file: dùng Files; "Lưu" sẽ tải về thư mục Downloads.
-    Nên "Thêm vào MH chính" để chạy toàn màn hình. Phiên bản: <span id="ver">?</span></footer>
+  <div class="tips">
+    <b>Mẹo dùng nhanh:</b><br>
+    • <b>PWA toàn màn hình:</b> Chia sẻ → <i>Thêm vào MH chính</i> để Safari nhường nhiều phím tắt Magic Keyboard hơn và lưu cache bền hơn.<br>
+    • <b>Cảm ứng + Pencil 2:</b> 2 ngón chạm = Undo, 3 ngón = Redo, chụm/mở = Zoom, 2 ngón kéo = Pan. Chạm đúp thân bút đổi công cụ.<br>
+    • <b>Tham số URL:</b> thêm <code>?scale=1.15</code> (phóng to UI), <code>?webgl</code> (chuyển WebGL2), hoặc <code>?ceiling-mb=1500</code> (chỉnh trần RAM PhotoCraft).
+  </div>
+  <footer>
+    Bản tối ưu cá nhân cho iPad Pro 2020 · Dựa trên mã nguồn mở PhotoCraft &amp; VectorCraft (MIT/Apache-2.0) của nhóm ArtCraft.<br>
+    Phiên bản hiện tại: <span id="ver">?</span>
+  </footer>
   <script>
     (async () => {
       const out = [];
@@ -69,18 +86,57 @@
       row('Ngữ cảnh an toàn (HTTPS)', isSecureContext ? 'có' : 'không', isSecureContext ? 'ok' : 'bad');
       let gpu = 'không có → dùng WebGL2', gcls = 'warn';
       if ('gpu' in navigator) {
-        try { const a = await navigator.gpu.requestAdapter(); if (a) { gpu = 'có'; gcls = 'ok'; } else gpu = 'API có nhưng không cấp adapter'; }
-        catch (e) { gpu = 'lỗi: ' + e.message; }
+        try {
+          const a = await navigator.gpu.requestAdapter();
+          if (a) {
+            const info = a.info ? [a.info.vendor, a.info.architecture].filter(Boolean).join(' ') : '';
+            gpu = 'có' + (info ? ` (${info})` : '');
+            gcls = 'ok';
+          } else {
+            gpu = 'API có nhưng không cấp adapter';
+          }
+        } catch (e) {
+          gpu = 'lỗi: ' + e.message;
+        }
       }
       row('WebGPU', gpu, gcls);
       const gl = document.createElement('canvas').getContext('webgl2');
       row('WebGL2', gl ? 'có' : 'không', gl ? 'ok' : 'bad');
       row('WASM SIMD', WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])) ? 'có' : 'không', 'ok');
       row('DecompressionStream', 'DecompressionStream' in window ? 'có' : 'không', 'DecompressionStream' in window ? 'ok' : 'warn');
-      row('Chế độ PWA', matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'đang chạy toàn màn hình' : 'trong tab Safari', '');
+      row('Chế độ PWA', matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone ? 'đang chạy toàn màn hình' : 'trong tab Safari', '');
       row('Màn hình', `${screen.width}×${screen.height} @${devicePixelRatio}x`, '');
+
+      let swStatus = 'không hỗ trợ';
+      if ('serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+          swStatus = reg.active ? 'đã bật (hỗ trợ offline)' : 'đang kích hoạt…';
+          navigator.serviceWorker.addEventListener('message', (ev) => {
+            if (ev.data === 'CACHE_CLEARED') location.reload();
+          });
+        } catch (e) {
+          swStatus = 'lỗi: ' + e.message;
+        }
+      }
+      row('Cache offline (SW)', swStatus, swStatus.startsWith('đã bật') ? 'ok' : 'warn');
+
       document.getElementById('diag').innerHTML = out.join('<br>');
-      try { const v = await (await fetch('versions.txt', { cache: 'no-cache' })).text(); document.getElementById('ver').textContent = v.trim(); } catch (_) {}
+      document.getElementById('clearCache').addEventListener('click', async () => {
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.controller.postMessage('CLEAR_CACHE');
+        } else if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+          location.reload();
+        } else {
+          location.reload();
+        }
+      });
+      try {
+        const v = await (await fetch('versions.txt', { cache: 'no-cache' })).text();
+        document.getElementById('ver').textContent = v.trim();
+      } catch (_) {}
     })();
   </script>
 </body>

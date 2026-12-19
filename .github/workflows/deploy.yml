@@ -1,5 +1,6 @@
-# Giai đoạn 1 (baseline): lấy bản web chính thức mới nhất của PhotoCraft và VectorCraft
-# từ GitHub Releases, ghép với trang hub iPad, rồi đăng lên GitHub Pages. Chạy hoàn toàn trên cloud.
+# Triển khai Craft Studio iPad lên GitHub Pages.
+# Ưu tiên bản tối ưu iPad Pro 2020 (release ipad-latest ở fork quocan3105/*);
+# nếu fork chưa build xong thì tự lùi về bản web chính thức mới nhất của storytold/*.
 name: Deploy ArtCraft iPad hub
 
 on:
@@ -7,12 +8,10 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      photocraft_tag:
-        description: "Tag PhotoCraft (để trống = Latest)"
+      use_upstream_only:
+        description: "Chỉ dùng bản chính thức upstream (true/false)"
         required: false
-      vectorcraft_tag:
-        description: "Tag VectorCraft (để trống = Latest)"
-        required: false
+        default: "false"
   schedule:
     - cron: "0 3 * * 1" # thứ Hai hằng tuần: tự cập nhật bản mới
 
@@ -33,23 +32,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download official web builds
+      - name: Download custom iPad builds (with upstream fallback)
         run: |
           set -euo pipefail
-          fetch() { # repo tag pattern dest
-            local repo=$1 tag=$2 pattern=$3 dest=$4
-            mkdir -p dl/$dest
-            gh release download ${tag:+"$tag"} -R "$repo" -p "$pattern" -D dl/$dest
+          fetch_with_fallback() { # fork_repo fork_pattern upstream_repo upstream_pattern dest label
+            local fork_repo=$1 fork_pat=$2 up_repo=$3 up_pat=$4 dest=$5 label=$6
+            mkdir -p dl/$dest _site/$dest
+            local src=""
+            if [[ "${{ inputs.use_upstream_only }}" != "true" ]] && gh release download ipad-latest -R "$fork_repo" -p "$fork_pat" -D dl/$dest 2>/dev/null; then
+              src="${label}-ipad-2020"
+            else
+              rm -f dl/$dest/*.zip
+              gh release download -R "$up_repo" -p "$up_pat" -D dl/$dest
+              src="$(basename "$(ls dl/$dest/*.zip)" .zip)-upstream"
+            fi
             unzip -q dl/$dest/*.zip -d dl/$dest/x
-            # zip chứa một thư mục <app>-web-<ver>/
             local inner; inner=$(find dl/$dest/x -mindepth 1 -maxdepth 1 -type d | head -n1)
-            mkdir -p _site/$dest
             cp -a "$inner"/. _site/$dest/
-            echo "$(basename "$(ls dl/$dest/*.zip)" .zip)"
+            echo "$src"
           }
           cp -a site/. _site/
-          p=$(fetch storytold/photocraft "${{ inputs.photocraft_tag }}" 'photocraft-web-*.zip' photo)
-          v=$(fetch storytold/vectorcraft "${{ inputs.vectorcraft_tag }}" 'vectorcraft-web-*.zip' vector)
+          p=$(fetch_with_fallback quocan3105/photocraft 'photocraft-web-ipad.zip' storytold/photocraft 'photocraft-web-*.zip' photo photocraft)
+          v=$(fetch_with_fallback quocan3105/vectorcraft 'vectorcraft-web-ipad.zip' storytold/vectorcraft 'vectorcraft-web-*.zip' vector vectorcraft)
           echo "$p · $v" > _site/versions.txt
           touch _site/.nojekyll
           cat _site/versions.txt

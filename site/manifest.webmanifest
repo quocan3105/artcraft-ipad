@@ -1,6 +1,6 @@
 {
-  "name": "ArtCraft cho iPad",
-  "short_name": "ArtCraft",
+  "name": "Craft Studio iPad",
+  "short_name": "Craft Studio",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
