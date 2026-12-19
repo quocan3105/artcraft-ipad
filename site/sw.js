@@ -2,8 +2,8 @@
 // - Cache-first cho tài nguyên có hash bất biến (Trunk hashed .wasm/.js, .part-*, fonts/, icons/)
 // - Stale-While-Revalidate cho trang HTML / glue JS / manifest và LightCraft unhashed bundle
 //   để mở app tức thì (<10ms) ngay cả khi mất Wi-Fi mà vẫn tự cập nhật ngầm khi có bản mới
-// - Hỗ trợ PREWARM (tải sẵn VectorCraft, PhotoCraft & LightCraft vào cache trước khi ra ngoài) và CLEAR_CACHE
-const CACHE_NAME = 'craft-studio-tablet-v4';
+// - Hỗ trợ PREWARM (tải sẵn VectorCraft, PhotoCraft, LightCraft & CADCraft vào cache) và CLEAR_CACHE
+const CACHE_NAME = 'craft-studio-tablet-v5';
 
 const IMMUTABLE_RE = /(\.part-[a-z]+|-[0-9a-f]{8,}(?:_bg)?\.(?:js|wasm)|\/fonts\/|\/icons\/)/i;
 const SWR_RE = /(\/index\.html|\/versions\.txt|\/app\/parts\.txt|\/app\/photocraft-web\.js|\/light\/(?:lightcraft_web\.js|worker\.js|lightcraft_web_bg\.wasm)|\/manifest\.webmanifest|\/)$/i;
@@ -81,12 +81,13 @@ self.addEventListener('message', (event) => {
   } else if (event.data === 'PREWARM') {
     event.waitUntil((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const [v, p, l] = await Promise.all([
+      const [v, p, l, c] = await Promise.all([
         prewarmApp(cache, './vector/').catch(() => 0),
         prewarmApp(cache, './photo/').catch(() => 0),
         prewarmApp(cache, './light/').catch(() => 0),
+        prewarmApp(cache, './cad/').catch(() => 0),
       ]);
-      if (event.source) event.source.postMessage({ type: 'PREWARM_DONE', vectorFiles: v, photoFiles: p, lightFiles: l });
+      if (event.source) event.source.postMessage({ type: 'PREWARM_DONE', vectorFiles: v, photoFiles: p, lightFiles: l, cadFiles: c });
     })());
   }
 });

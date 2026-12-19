@@ -7,224 +7,475 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Craft Studio">
-  <meta name="theme-color" content="#1e1e1e">
+  <meta name="theme-color" content="#0b0d11">
   <link rel="apple-touch-icon" href="icons/photocraft-256.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <title>Craft Studio Tablet (Tab S8 &amp; iPad)</title>
+  <title>Craft Studio Tablet</title>
   <style>
-    :root { color-scheme: dark; }
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d11;
+      --surface: #12151c;
+      --surface-hover: #171b24;
+      --surface-2: #1a1f29;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef1f7;
+      --muted: #8b95a7;
+      --accent: #4f8cff;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, system-ui, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; min-height: 100%; background: #1e1e1e; color: #e8e8e8;
-      font: 16px -apple-system, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
-      overscroll-behavior: none; }
-    body { padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
-      max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-      display: flex; flex-direction: column; align-items: center; gap: 18px; }
-    h1 { font-weight: 600; margin: 12px 0 0; font-size: 26px; }
-    .profile { color: #9ec5ff; font-size: 13px; background: #232c38; padding: 6px 14px; border-radius: 999px; text-align: center; }
-    .apps { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; }
-    a.app { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 256px;
-      padding: 22px 16px; border-radius: 20px; background: #2b2b2b; color: inherit; text-decoration: none;
-      border: 1px solid #383838; transition: transform .12s, background .12s, border-color .12s; }
-    a.app:active { transform: scale(.96); background: #353535; border-color: #555; }
-    a.app img { width: 108px; height: 108px; }
-    a.app b { font-size: 20px; }
-    a.app span { color: #b0b0b0; font-size: 13px; text-align: center; line-height: 1.4; }
-    .opts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 13px; max-width: 720px; }
-    .opts a, .opts button { color: #9cc4ff; padding: 9px 13px; border-radius: 10px; background: #262f3a;
-      text-decoration: none; border: 1px solid #334254; font: inherit; cursor: pointer; }
-    .opts button.warn { color: #ffd480; background: #332c20; border-color: #4d4029; }
-    .opts button.go { color: #8be8a4; background: #1f3326; border-color: #2f543b; }
-    .card { width: 100%; max-width: 700px; background: #252525; border: 1px solid #333; border-radius: 14px;
-      padding: 13px 16px; font: 13px ui-monospace, Menlo, monospace; color: #bdbdbd; line-height: 1.65;
-      -webkit-user-select: text; user-select: text; }
-    .card .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
-      font-family: -apple-system, system-ui, sans-serif; font-size: 14px; }
-    .card .hdr b { color: #e8e8e8; }
-    .card .hdr button { background: #2d3848; color: #9cc4ff; border: 1px solid #3d4f66; border-radius: 8px;
-      padding: 4px 10px; font-size: 12px; cursor: pointer; }
-    .card a { color: #9cc4ff; text-decoration: none; }
-    .ok { color: #7bd88f; } .warn { color: #ffcc66; } .bad { color: #ff7a7a; }
-    #probePad { width: 100%; height: 96px; border: 1px dashed #4a5a70; border-radius: 10px; background: #1d2228;
-      display: flex; align-items: center; justify-content: center; text-align: center; color: #9fb2c8;
-      touch-action: none; margin-top: 8px; padding: 8px; }
-    .tips { font-family: -apple-system, system-ui, sans-serif; font-size: 13px; color: #c4c4c4; }
-    .tips b { color: #e8e8e8; }
-    footer { color: #808080; font-size: 12px; text-align: center; max-width: 700px; line-height: 1.5; }
+    html, body {
+      margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+      font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none; -webkit-user-select: none; user-select: none;
+    }
+    body {
+      padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    }
+    .shell { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+
+    /* Top bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: grid; place-items: center; font: 700 14px var(--sans); color: #fff;
+      letter-spacing: -0.02em; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+    .device-chip {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 2px;
+      font-size: 12px; color: var(--muted);
+    }
+    .device-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); display: inline-block; }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px;
+      background: var(--surface); border: 1px solid var(--border-strong); color: var(--text);
+      font: 500 12.5px var(--sans); cursor: pointer; text-decoration: none;
+      transition: background .12s, border-color .12s, transform .08s;
+    }
+    .btn:hover { background: var(--surface-2); border-color: rgba(255,255,255,0.26); }
+    .btn:active { transform: scale(.97); }
+    .btn.primary { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); color: #6ee7b7; }
+    .btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .btn.warn { color: #fcd34d; border-color: rgba(251, 191, 36, 0.28); }
+
+    /* 4-app creative suite grid */
+    .suite {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+    }
+    @media (max-width: 680px) { .suite { grid-template-columns: 1fr; } }
+
+    .app-card {
+      position: relative; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      transition: border-color .15s, background .15s, transform .12s;
+    }
+    .app-card::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+      background: var(--card-accent, var(--accent)); opacity: 0.85;
+    }
+    .app-card:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+
+    .app-main {
+      display: flex; align-items: center; gap: 14px; padding: 18px 18px 14px;
+      color: inherit; text-decoration: none; flex: 1;
+    }
+    .app-main:active { transform: scale(.99); }
+    .app-icon {
+      width: 58px; height: 58px; border-radius: 13px; flex-shrink: 0;
+      background: #0d1016; border: 1px solid var(--border); object-fit: cover;
+    }
+    .app-meta { min-width: 0; flex: 1; }
+    .app-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .app-meta h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+    .app-tag {
+      font: 500 10.5px var(--mono); padding: 2px 7px; border-radius: 999px;
+      color: var(--card-accent); background: color-mix(in srgb, var(--card-accent) 13%, transparent);
+      border: 1px solid color-mix(in srgb, var(--card-accent) 32%, transparent);
+      white-space: nowrap;
+    }
+    .app-meta p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+
+    .app-presets {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 14px;
+    }
+    .chip {
+      display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 7px;
+      background: #0e1117; border: 1px solid var(--border); color: #b8c2d4;
+      font: 500 11.5px var(--sans); text-decoration: none;
+      transition: background .12s, color .12s, border-color .12s;
+    }
+    .chip:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+
+    /* Tabbed utility workbench */
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    }
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; background: #0e1015;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      border: 0; background: transparent; color: var(--muted); padding: 7px 12px; border-radius: 8px;
+      font: 500 12.5px var(--sans); cursor: pointer; transition: background .12s, color .12s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { background: var(--surface-2); color: var(--text); }
+
+    .tab-body { padding: 16px 18px; display: none; -webkit-user-select: text; user-select: text; }
+    .tab-body.active { display: flex; flex-direction: column; gap: 12px; }
+
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .input, textarea {
+      background: #0b0d11; color: var(--text); border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 11px; font: 12.5px var(--mono); outline: none;
+    }
+    .input { flex: 1; min-width: 220px; }
+    .input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { width: 100%; min-height: 150px; resize: vertical; line-height: 1.55; }
+
+    .preset-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-pills button {
+      background: #0e1117; color: var(--muted); border: 1px solid var(--border); border-radius: 7px;
+      padding: 5px 10px; font: 500 12px var(--sans); cursor: pointer;
+    }
+    .preset-pills button.active {
+      background: rgba(79, 140, 255, 0.14); color: #bfdbfe; border-color: rgba(79, 140, 255, 0.4);
+    }
+
+    #probePad {
+      width: 100%; height: 92px; border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 10px;
+      background: #0d1016; display: flex; align-items: center; justify-content: center;
+      text-align: center; color: var(--muted); touch-action: none; padding: 8px; font-size: 13px;
+    }
+    .mono-list { font: 12.5px/1.75 var(--mono); color: #b8c2d4; }
+    .mono-list a { color: #93c5fd; text-decoration: none; }
+    .mono-list a:hover { text-decoration: underline; }
+    .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+    .tips { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+    .tips b { color: var(--text); }
+    .tips code {
+      font: 11.5px var(--mono); background: #0b0d11; border: 1px solid var(--border);
+      padding: 1px 5px; border-radius: 5px; color: #cbd5e1;
+    }
+
+    footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      padding-top: 6px; color: #6b7485; font-size: 11.5px;
+    }
+    footer code { font-family: var(--mono); color: #8b95a7; }
   </style>
 </head>
 <body>
-  <h1>Craft Studio Tablet</h1>
-  <div class="profile" id="deviceBadge">Đang nhận diện thiết bị…</div>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">CS</div>
+        <div>
+          <h1>Craft Studio Tablet</h1>
+          <div class="device-chip"><i></i><span id="deviceBadge">Đang nhận diện thiết bị…</span></div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="prewarmBtn" class="btn primary" type="button">Tải sẵn offline (4 app)</button>
+        <button id="clearCache" class="btn warn" type="button">Làm mới cache</button>
+      </div>
+    </header>
 
-  <div class="apps">
-    <a class="app" href="vector/">
-      <img src="icons/vectorcraft-256.png" alt="">
-      <b>VectorCraft</b>
-      <span>Giao diện Illustrator desktop · S Pen Hover + nút hông &amp; Apple Pencil 2 · Khóa góc/Zoom · SIMD -O2</span>
-    </a>
-    <a class="app" href="photo/">
-      <img src="icons/photocraft-256.png" alt="">
-      <b>PhotoCraft</b>
-      <span>Layer, mask, PSD · S Pen Hover + nút hông &amp; Pencil 2 · Khóa góc/Zoom · SIMD + Single-WASM Code Cache</span>
-    </a>
-    <a class="app" href="light/">
-      <img src="icons/lightcraft-256.png" alt="">
-      <b>LightCraft</b>
-      <span>RAW &amp; chỉnh màu Lightroom desktop · Đa luồng Web Workers + SIMD128 · Lưu OPFS/IDB · Khóa Zoom/Khung</span>
-    </a>
+    <main class="suite">
+      <article class="app-card" style="--card-accent:#f59e0b">
+        <a class="app-main" href="vector/">
+          <img class="app-icon" src="icons/vectorcraft-256.png" alt="VectorCraft">
+          <div class="app-meta">
+            <div class="app-title-row">
+              <h2>VectorCraft</h2>
+              <span class="app-tag">Illustrator UI</span>
+            </div>
+            <p>Đồ họa vector, Pen/Bezier · S Pen Hover + nút hông &amp; Apple Pencil 2 · Khóa góc/Zoom · SIMD -O2</p>
+          </div>
+        </a>
+        <div class="app-presets">
+          <a class="chip" href="vector/?scale=0.95&lock-angle=0">Tab 11" · Khóa 0°</a>
+          <a class="chip" href="vector/?spen=eraser">Nút hông = Tẩy</a>
+          <a class="chip" href="vector/?scale=1.15">UI 115%</a>
+        </div>
+      </article>
+
+      <article class="app-card" style="--card-accent:#3b82f6">
+        <a class="app-main" href="photo/">
+          <img class="app-icon" src="icons/photocraft-256.png" alt="PhotoCraft">
+          <div class="app-meta">
+            <div class="app-title-row">
+              <h2>PhotoCraft</h2>
+              <span class="app-tag">Photoshop UI</span>
+            </div>
+            <p>Layer, Mask, PSD · WebGPU/WebGL2 · Khóa góc/Zoom · SIMD + Single-WASM Code Cache</p>
+          </div>
+        </a>
+        <div class="app-presets">
+          <a class="chip" href="photo/?scale=0.95&lock-angle=0">Tab 11" · Khóa 0°</a>
+          <a class="chip" href="photo/?spen=eraser">Nút hông = Tẩy</a>
+          <a class="chip" href="photo/?perf">Perf HUD</a>
+          <a class="chip" href="photo/?perf&webgl">WebGL2</a>
+        </div>
+      </article>
+
+      <article class="app-card" style="--card-accent:#eab308">
+        <a class="app-main" href="light/">
+          <img class="app-icon" src="icons/lightcraft-256.png" alt="LightCraft">
+          <div class="app-meta">
+            <div class="app-title-row">
+              <h2>LightCraft</h2>
+              <span class="app-tag">Lightroom UI</span>
+            </div>
+            <p>Chỉnh màu &amp; ảnh RAW đa luồng Web Workers + SIMD128 · Lưu OPFS/IDB · Khóa Zoom/Khung</p>
+          </div>
+        </a>
+        <div class="app-presets">
+          <a class="chip" href="light/?scale=0.95&lock-zoom">Tab 11" · Khóa Zoom</a>
+          <a class="chip" href="light/?lock-view">Khóa cứng khung</a>
+          <a class="chip" href="light/?perf">Perf HUD</a>
+        </div>
+      </article>
+
+      <article class="app-card" style="--card-accent:#10b981">
+        <a class="app-main" href="cad/">
+          <img class="app-icon" src="icons/cadcraft-256.png" alt="CADCraft">
+          <div class="app-meta">
+            <div class="app-title-row">
+              <h2>CADCraft</h2>
+              <span class="app-tag">2D CAD · DWG/DXF</span>
+            </div>
+            <p>Bản vẽ kỹ thuật 2D, Snaps, Constraints · WebGPU HighPerf · Khóa góc twist/Zoom/Khung</p>
+          </div>
+        </a>
+        <div class="app-presets">
+          <a class="chip" href="cad/?scale=0.95&lock-angle=0">Tab 11" · Khóa 0°</a>
+          <a class="chip" href="cad/?sample">Mở bản vẽ mẫu</a>
+          <a class="chip" href="cad/?perf">Perf HUD</a>
+        </div>
+      </article>
+    </main>
+
+    <section class="panel">
+      <div class="tabs" id="tabBar">
+        <button class="tab-btn active" type="button" data-tab="mcp">MCP &amp; AI Prompt</button>
+        <button class="tab-btn" type="button" data-tab="builds">Cloud Build (4 Apps)</button>
+        <button class="tab-btn" type="button" data-tab="pen">Kiểm tra S Pen / Pencil</button>
+        <button class="tab-btn" type="button" data-tab="diag">Phần cứng &amp; Mẹo</button>
+      </div>
+
+      <!-- Tab 1: MCP & AI Agent Prompt Box -->
+      <div class="tab-body active" id="tab-mcp">
+        <div class="row">
+          <input id="mcpAddr" class="input" type="text" value="http://127.0.0.1:4789/mcp" aria-label="Địa chỉ cổng MCP">
+          <button id="mcpLocalBtn" class="btn" type="button">Localhost</button>
+          <button id="mcpLanBtn" class="btn" type="button">IP LAN</button>
+          <a id="openGatewayLink" class="btn" href="http://127.0.0.1:4789/" target="_blank" rel="noopener">Mở Gateway ↗</a>
+          <button id="copyPromptBtn" class="btn accent" type="button">Copy Prompt cho AI Agent</button>
+        </div>
+        <div class="preset-pills" id="promptPresets">
+          <button type="button" class="active" data-p="manage">Quản lý 4 app &amp; Hub</button>
+          <button type="button" data-p="debug">Debug Build Cloud</button>
+          <button type="button" data-p="lan">Kết nối từ máy khác (LAN)</button>
+        </div>
+        <textarea id="aiPrompt" spellcheck="false"></textarea>
+        <div class="tips">
+          Chạy <code>C:\ARTCRAFT\tools\artcraft-mcp\start-gateway.cmd</code> (chỉ máy local) hoặc <code>start-gateway-lan.cmd</code> (mở cho máy khác chung Wi-Fi) để kích hoạt cổng MCP này.
+        </div>
+      </div>
+
+      <!-- Tab 2: Live Cloud Builds -->
+      <div class="tab-body" id="tab-builds">
+        <div class="row" style="justify-content:space-between">
+          <span class="tips">Trạng thái lượt chạy mới nhất trên GitHub Actions (tự cập nhật Hub mỗi 15 phút).</span>
+          <button id="refreshBuilds" class="btn" type="button">Làm mới</button>
+        </div>
+        <div id="buildRows" class="mono-list">Đang tải trạng thái build…</div>
+      </div>
+
+      <!-- Tab 3: Stylus Probe -->
+      <div class="tab-body" id="tab-pen">
+        <div id="probeOut" class="mono-list">Chưa có sự kiện bút/ngón tay…</div>
+        <div id="probePad">Đưa đầu S Pen lơ lửng (Hover), nhấn nét hoặc bấm nút hông tại đây</div>
+      </div>
+
+      <!-- Tab 4: Diagnostics & Tips -->
+      <div class="tab-body" id="tab-diag">
+        <div id="diagOut" class="mono-list">Đang kiểm tra trình duyệt…</div>
+        <div class="tips">
+          <b>Mẹo tối ưu cho Galaxy Tab S8 &amp; iPad Pro:</b><br>
+          • <b>Mở tức thì không cần Wi-Fi:</b> bấm <b>Tải sẵn offline (4 app)</b> 1 lần khi còn mạng, sau đó chọn <b>Thêm vào MH chính / Cài đặt ứng dụng</b>.<br>
+          • <b>Khóa khung xem:</b> thanh nổi góc dưới trái trong app cho phép khóa góc độ tùy chọn, khóa Zoom hoặc khóa cứng toàn khung.<br>
+          • <b>Tham số URL nhanh:</b> <code>?scale=0.95</code>, <code>?lock-angle=0</code>, <code>?lock-zoom</code>, <code>?lock-view</code>, <code>?spen=eraser</code>, <code>?perf</code>, <code>?webgl</code>, <code>?sample</code>.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Bản tối ưu cá nhân cho Galaxy Tab S8 &amp; iPad Pro 2020 · Dựa trên mã nguồn mở PhotoCraft, VectorCraft, LightCraft &amp; CADCraft (MIT/Apache-2.0) của nhóm ArtCraft.</span>
+      <code id="ver">Đang tải phiên bản…</code>
+    </footer>
   </div>
-
-  <div class="opts">
-    <a href="vector/?scale=0.95&lock-angle=0">VectorCraft (Tab 11" · Khóa 0°)</a>
-    <a href="photo/?scale=0.95&lock-angle=0">PhotoCraft (Tab 11" · Khóa 0°)</a>
-    <a href="light/?scale=0.95&lock-zoom">LightCraft (Tab 11" · Khóa Zoom)</a>
-    <a href="vector/?spen=eraser">VectorCraft (Nút hông = Tẩy)</a>
-    <a href="photo/?spen=eraser">PhotoCraft (Nút hông = Tẩy)</a>
-    <a href="light/?perf">LightCraft (Perf HUD)</a>
-    <a href="photo/?perf">PhotoCraft (Perf HUD)</a>
-    <a href="photo/?perf&webgl">PhotoCraft (Perf + WebGL2)</a>
-    <a href="vector/?scale=1.15">VectorCraft (UI 115%)</a>
-    <a href="photo/?scale=1.15">PhotoCraft (UI 115%)</a>
-    <a href="light/?scale=1.15">LightCraft (UI 115%)</a>
-    <button id="prewarmBtn" class="go" type="button">Tải sẵn offline (Pre-warm)</button>
-    <button id="clearCache" class="warn" type="button">Cập nhật bộ nhớ đệm</button>
-  </div>
-
-  <div class="card">
-    <div class="hdr"><b>Kiểm tra S Pen / Apple Pencil (Chạm, Hover &amp; bấm nút hông vào ô dưới)</b></div>
-    <div id="probeOut">Chưa có sự kiện bút/ngón tay…</div>
-    <div id="probePad">Đưa đầu S Pen lơ lửng (Hover), nhấn nét hoặc bấm nút hông tại đây</div>
-  </div>
-
-  <div id="diag" class="card">Đang kiểm tra trình duyệt…</div>
-
-  <div id="builds" class="card">
-    <div class="hdr"><b>Trạng thái Build Cloud (GitHub Actions)</b><button id="refreshBuilds" type="button">Làm mới</button></div>
-    <div id="buildRows">Đang tải trạng thái build…</div>
-  </div>
-
-  <div class="card tips">
-    <b>Mẹo tối ưu cho Galaxy Tab S8 &amp; iPad Pro:</b><br>
-    • <b>Mở tức thì không cần Wi-Fi:</b> bấm <b>Tải sẵn offline (Pre-warm)</b> 1 lần khi còn mạng, sau đó cài dạng <b>Thêm vào MH chính / Cài đặt ứng dụng</b>.<br>
-    • <b>Khóa khung xem:</b> thanh nổi nhỏ ở góc dưới trái trong app cho phép khóa góc theo số độ bất kỳ (0°, ±15°, ±30°, ±45°, ±90°…), khóa Zoom hoặc khóa cứng toàn khung.<br>
-    • <b>Tham số URL nhanh:</b> <code>?scale=0.95</code>, <code>?lock-angle=0</code>, <code>?lock-zoom</code>, <code>?lock-view</code>, <code>?spen=eraser</code>, <code>?perf</code>, <code>?webgl</code>, <code>?ceiling-mb=2800</code>.
-  </div>
-
-  <footer>
-    Bản tối ưu cá nhân cho Galaxy Tab S8 (S Pen + DeX) &amp; iPad Pro 2020 · Dựa trên mã nguồn mở PhotoCraft, VectorCraft &amp; LightCraft (MIT/Apache-2.0) của nhóm ArtCraft.<br>
-    Phiên bản hiện tại: <span id="ver">?</span>
-  </footer>
 
   <script>
     (async () => {
+      const $ = (id) => document.getElementById(id);
       const ua = navigator.userAgent;
       const isAndroid = /Android/i.test(ua);
       const isIpad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isDeX = isAndroid && (window.matchMedia('(pointer: fine)').matches && screen.width >= 1600);
-      const badge = isAndroid
-        ? (isDeX ? 'Samsung DeX / Android Desktop · Chrome WebGPU · S Pen + Keyboard Lock' : 'Android Tablet (Galaxy Tab S8) · S Pen Hover/Barrel · Ctrl + Keyboard Lock')
-        : (isIpad ? 'iPad Pro (iPadOS Safari) · Apple Pencil 2 · Magic Keyboard (Cmd)' : 'Desktop / Trình duyệt máy tính');
-      document.getElementById('deviceBadge').textContent = badge;
+      const isDeX = isAndroid && window.matchMedia('(pointer: fine)').matches && screen.width >= 1600;
+      $('deviceBadge').textContent = isAndroid
+        ? (isDeX ? 'Samsung DeX · Chrome WebGPU · S Pen + Keyboard Lock' : 'Galaxy Tab S8 (Android) · S Pen Hover/Barrel · 120 Hz')
+        : (isIpad ? 'iPad Pro (iPadOS Safari) · Apple Pencil 2 · Magic Keyboard' : 'Desktop Browser · WebGPU / WebGL2 + SIMD128');
 
-      // S Pen / Apple Pencil live probe
-      const pad = document.getElementById('probePad');
-      const pout = document.getElementById('probeOut');
+      // Tabs
+      let buildsLoaded = false;
+      document.querySelectorAll('#tabBar .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('#tabBar .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-body').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+          if (target === 'builds' && !buildsLoaded) { buildsLoaded = true; loadBuilds(); }
+        });
+      });
+
+      // MCP Prompt box
+      const savedMcp = localStorage.getItem('craft_mcp_addr');
+      if (savedMcp) $('mcpAddr').value = savedMcp;
+      let activePreset = 'manage';
+      function updatePrompt() {
+        const addr = ($('mcpAddr').value || 'http://127.0.0.1:4789/mcp').trim();
+        localStorage.setItem('craft_mcp_addr', addr);
+        const base = addr.replace(/\/mcp\/?$/i, '/');
+        $('openGatewayLink').href = base;
+        const sse = base.replace(/\/$/, '') + '/sse';
+        const head =
+`Kết nối tới hệ thống Craft Studio Tablet qua MCP \`artcraft-cloud\`:
+- Cổng MCP HTTP: ${addr} (SSE: ${sse})
+- Hub 4 app:     https://quocan3105.github.io/artcraft-ipad/ (VectorCraft, PhotoCraft, LightCraft, CADCraft)
+- 5 tools MCP:   artcraft_status, artcraft_build_logs, artcraft_trigger, artcraft_handoff, artcraft_tablet_usb
+- Quy tắc:       KHÔNG chạy cargo/rustc/trunk nặng trên PC local; mọi build WASM chạy trên GitHub Actions cloud.`;
+        const map = {
+          manage: `${head}\n\nHãy gọi \`artcraft_status\` để kiểm tra trạng thái Hub và lượt build mới nhất của cả 4 app, rồi báo cáo ngắn gọn.`,
+          debug: `${head}\n\nHãy gọi \`artcraft_status\` và \`artcraft_build_logs\` cho app đang lỗi, phân tích nguyên nhân gốc, sửa gọn rồi push lại nhánh \`ipad-2020\`.`,
+          lan: `${head}\n\nTôi đang dùng từ máy khác chung mạng LAN. Hãy nối vào cổng ${addr}, gọi \`artcraft_status\` và \`artcraft_handoff(action="read")\` để tiếp tục công việc.`,
+        };
+        $('aiPrompt').value = map[activePreset] || map.manage;
+      }
+      $('mcpAddr').addEventListener('input', updatePrompt);
+      $('mcpLocalBtn').addEventListener('click', () => { $('mcpAddr').value = 'http://127.0.0.1:4789/mcp'; updatePrompt(); });
+      $('mcpLanBtn').addEventListener('click', () => { $('mcpAddr').value = 'http://192.168.1.143:4789/mcp'; updatePrompt(); });
+      document.querySelectorAll('#promptPresets button').forEach((b) => {
+        b.addEventListener('click', () => {
+          activePreset = b.dataset.p;
+          document.querySelectorAll('#promptPresets button').forEach((x) => x.classList.toggle('active', x === b));
+          updatePrompt();
+        });
+      });
+      $('copyPromptBtn').addEventListener('click', async () => {
+        const btn = $('copyPromptBtn');
+        try { await navigator.clipboard.writeText($('aiPrompt').value); }
+        catch (_) { $('aiPrompt').select(); document.execCommand('copy'); }
+        const orig = btn.textContent;
+        btn.textContent = '✓ Đã copy Prompt';
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      });
+      updatePrompt();
+
+      // Stylus probe
+      const pad = $('probePad'), pout = $('probeOut');
       const reportPtr = (e) => {
         if (e.cancelable) e.preventDefault();
-        const hover = e.buttons === 0 ? 'HOVER' : 'PRESS';
-        pout.innerHTML =
-          `type: <span class="ok">${e.pointerType}</span> | ${e.type} (${hover}) | ` +
-          `button: <b>${e.button}</b> | buttons: <b>${e.buttons}</b> | ` +
-          `pressure: <b>${e.pressure.toFixed(3)}</b> | tilt: <b>(${e.tiltX}°, ${e.tiltY}°)</b>`;
+        const mode = e.buttons === 0 ? 'HOVER' : 'PRESS';
+        pout.innerHTML = `type: <span class="ok">${e.pointerType}</span> | ${e.type} (${mode}) | btn: <b>${e.button}</b> (${e.buttons}) | pressure: <b>${e.pressure.toFixed(3)}</b> | tilt: <b>(${e.tiltX}°, ${e.tiltY}°)</b>`;
       };
-      for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) {
-        pad.addEventListener(ev, reportPtr, { passive: false });
-      }
+      for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) pad.addEventListener(ev, reportPtr, { passive: false });
       pad.addEventListener('contextmenu', (e) => { e.preventDefault(); pout.innerHTML += ' | <span class="warn">contextmenu chặn OK</span>'; });
 
       // Diagnostics
       const out = [];
       const row = (k, v, cls) => out.push(`${k}: <span class="${cls || ''}">${v}</span>`);
       row('Nền tảng', isAndroid ? 'Android' : isIpad ? 'iPadOS' : navigator.platform, 'ok');
-      row('RAM trình duyệt (deviceMemory)', navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'ẩn (Safari/privacy)', '');
       row('Cảm ứng', navigator.maxTouchPoints + ' điểm', navigator.maxTouchPoints > 1 ? 'ok' : 'warn');
       row('HTTPS', isSecureContext ? 'có' : 'không', isSecureContext ? 'ok' : 'bad');
-      row('Keyboard Lock (Ctrl+T/W/N)', ('keyboard' in navigator && 'lock' in navigator.keyboard) ? 'có (Chrome fullscreen)' : 'không (Safari)', ('keyboard' in navigator && 'lock' in navigator.keyboard) ? 'ok' : 'warn');
-      row('Web Share API (files)', ('canShare' in navigator) ? 'có' : 'không → dùng tải xuống', ('canShare' in navigator) ? 'ok' : 'warn');
-      let gpu = 'không có → dùng WebGL2', gcls = 'warn';
+      row('Keyboard Lock', ('keyboard' in navigator && 'lock' in navigator.keyboard) ? 'có (Chrome fullscreen)' : 'không (Safari)', ('keyboard' in navigator && 'lock' in navigator.keyboard) ? 'ok' : 'warn');
+      let gpu = 'không có → WebGL2', gcls = 'warn';
       if ('gpu' in navigator) {
         try {
           const a = await navigator.gpu.requestAdapter();
           if (a) {
             const info = a.info ? [a.info.vendor, a.info.architecture].filter(Boolean).join(' ') : '';
-            gpu = 'có' + (info ? ` (${info})` : '');
-            gcls = 'ok';
-          } else {
-            gpu = 'API có nhưng không cấp adapter';
+            gpu = 'có' + (info ? ` (${info})` : ''); gcls = 'ok';
           }
-        } catch (e) {
-          gpu = 'lỗi: ' + e.message;
-        }
+        } catch (e) { gpu = 'lỗi: ' + e.message; }
       }
       row('WebGPU', gpu, gcls);
       const gl = document.createElement('canvas').getContext('webgl2');
       row('WebGL2', gl ? 'có' : 'không', gl ? 'ok' : 'bad');
-      row('WASM SIMD', WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])) ? 'có (NEON 128-bit)' : 'không', 'ok');
+      row('WASM SIMD', WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])) ? 'có (128-bit)' : 'không', 'ok');
       row('Màn hình', `${screen.width}×${screen.height} @${devicePixelRatio}x`, '');
 
       let swStatus = 'không hỗ trợ';
       if ('serviceWorker' in navigator) {
         try {
           const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
-          swStatus = reg.active ? 'đã bật (SWR offline tức thì)' : 'đang kích hoạt…';
+          swStatus = reg.active ? 'đã bật (SWR offline v5)' : 'đang kích hoạt…';
           navigator.serviceWorker.addEventListener('message', (ev) => {
             if (ev.data && ev.data.type === 'CACHE_CLEARED') location.reload();
             if (ev.data && ev.data.type === 'PREWARM_DONE') {
-              const btn = document.getElementById('prewarmBtn');
-              btn.textContent = `✓ Đã lưu offline (VC: ${ev.data.vectorFiles}, PC: ${ev.data.photoFiles}, LC: ${ev.data.lightFiles || 0} file)`;
+              $('prewarmBtn').textContent = `✓ Đã lưu offline (VC:${ev.data.vectorFiles} PC:${ev.data.photoFiles} LC:${ev.data.lightFiles||0} CAD:${ev.data.cadFiles||0})`;
             }
           });
-        } catch (e) {
-          swStatus = 'lỗi: ' + e.message;
-        }
+        } catch (e) { swStatus = 'lỗi: ' + e.message; }
       }
       row('Cache offline (SW)', swStatus, swStatus.startsWith('đã bật') ? 'ok' : 'warn');
-      document.getElementById('diag').innerHTML = '<div class="hdr"><b>Chẩn đoán trình duyệt &amp; phần cứng</b></div>' + out.join('<br>');
+      $('diagOut').innerHTML = out.join('<br>');
 
-      document.getElementById('prewarmBtn').addEventListener('click', () => {
-        const btn = document.getElementById('prewarmBtn');
+      $('prewarmBtn').addEventListener('click', () => {
         if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-          btn.textContent = '⏳ Đang tải sẵn cả 3 app…';
+          $('prewarmBtn').textContent = '⏳ Đang tải sẵn 4 app…';
           navigator.serviceWorker.controller.postMessage('PREWARM');
         } else {
-          btn.textContent = 'Tải lại trang 1 lần để bật SW';
+          $('prewarmBtn').textContent = 'Tải lại trang 1 lần để bật SW';
         }
       });
-
-      document.getElementById('clearCache').addEventListener('click', async () => {
+      $('clearCache').addEventListener('click', async () => {
         if (navigator.serviceWorker && navigator.serviceWorker.controller) {
           navigator.serviceWorker.controller.postMessage('CLEAR_CACHE');
         } else if ('caches' in window) {
           const keys = await caches.keys();
           await Promise.all(keys.map((k) => caches.delete(k)));
           location.reload();
-        } else {
-          location.reload();
-        }
+        } else { location.reload(); }
       });
 
       try {
         const v = await (await fetch('versions.txt', { cache: 'no-cache' })).text();
-        document.getElementById('ver').textContent = v.trim();
+        $('ver').textContent = v.trim();
       } catch (_) {}
 
-      const loadBuilds = async () => {
-        const rowsEl = document.getElementById('buildRows');
+      async function loadBuilds() {
+        const rowsEl = $('buildRows');
         const targets = [
           { name: 'VectorCraft (tablet)', repo: 'quocan3105/vectorcraft', wf: 'ipad-web.yml' },
           { name: 'PhotoCraft  (tablet)', repo: 'quocan3105/photocraft', wf: 'ipad-web.yml' },
           { name: 'LightCraft  (tablet)', repo: 'quocan3105/lightcraft', wf: 'ipad-web.yml' },
+          { name: 'CADCraft    (tablet)', repo: 'quocan3105/cadcraft', wf: 'ipad-web.yml' },
           { name: 'Pages Hub   (deploy)', repo: 'quocan3105/artcraft-ipad', wf: 'deploy.yml' },
         ];
         rowsEl.textContent = 'Đang kiểm tra GitHub Actions…';
@@ -246,9 +497,8 @@
           }
         }));
         rowsEl.innerHTML = lines.join('<br>');
-      };
-      document.getElementById('refreshBuilds').addEventListener('click', loadBuilds);
-      loadBuilds();
+      }
+      $('refreshBuilds').addEventListener('click', loadBuilds);
     })();
   </script>
 </body>
