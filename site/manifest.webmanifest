@@ -1,0 +1,14 @@
+{
+  "name": "ArtCraft cho iPad",
+  "short_name": "ArtCraft",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#1e1e1e",
+  "theme_color": "#1e1e1e",
+  "icons": [
+    { "src": "icons/photocraft-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "icons/photocraft-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

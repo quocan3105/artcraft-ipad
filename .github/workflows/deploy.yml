@@ -1,0 +1,70 @@
+# Giai đoạn 1 (baseline): lấy bản web chính thức mới nhất của PhotoCraft và VectorCraft
+# từ GitHub Releases, ghép với trang hub iPad, rồi đăng lên GitHub Pages. Chạy hoàn toàn trên cloud.
+name: Deploy ArtCraft iPad hub
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      photocraft_tag:
+        description: "Tag PhotoCraft (để trống = Latest)"
+        required: false
+      vectorcraft_tag:
+        description: "Tag VectorCraft (để trống = Latest)"
+        required: false
+  schedule:
+    - cron: "0 3 * * 1" # thứ Hai hằng tuần: tự cập nhật bản mới
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download official web builds
+        run: |
+          set -euo pipefail
+          fetch() { # repo tag pattern dest
+            local repo=$1 tag=$2 pattern=$3 dest=$4
+            mkdir -p dl/$dest
+            gh release download ${tag:+"$tag"} -R "$repo" -p "$pattern" -D dl/$dest
+            unzip -q dl/$dest/*.zip -d dl/$dest/x
+            # zip chứa một thư mục <app>-web-<ver>/
+            local inner; inner=$(find dl/$dest/x -mindepth 1 -maxdepth 1 -type d | head -n1)
+            mkdir -p _site/$dest
+            cp -a "$inner"/. _site/$dest/
+            echo "$(basename "$(ls dl/$dest/*.zip)" .zip)"
+          }
+          cp -a site/. _site/
+          p=$(fetch storytold/photocraft "${{ inputs.photocraft_tag }}" 'photocraft-web-*.zip' photo)
+          v=$(fetch storytold/vectorcraft "${{ inputs.vectorcraft_tag }}" 'vectorcraft-web-*.zip' vector)
+          echo "$p · $v" > _site/versions.txt
+          touch _site/.nojekyll
+          cat _site/versions.txt
+          du -sh _site/* | sort -h
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
