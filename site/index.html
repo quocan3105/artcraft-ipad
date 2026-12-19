@@ -36,6 +36,14 @@
     #diag { width: 100%; max-width: 660px; background: #252525; border-radius: 14px; padding: 14px 18px;
       font: 14px ui-monospace, Menlo, monospace; color: #bdbdbd; line-height: 1.65; -webkit-user-select: text; user-select: text; }
     #diag .ok { color: #7bd88f; } #diag .warn { color: #ffcc66; } #diag .bad { color: #ff7a7a; }
+    #builds { width: 100%; max-width: 660px; background: #23272e; border: 1px solid #323a46; border-radius: 14px;
+      padding: 14px 18px; font: 14px ui-monospace, Menlo, monospace; color: #c7d1de; line-height: 1.7; }
+    #builds .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-family: -apple-system, system-ui, sans-serif; }
+    #builds .hdr b { color: #e8e8e8; }
+    #builds .hdr button { background: #2d3848; color: #9cc4ff; border: 1px solid #3d4f66; border-radius: 8px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+    #builds a { color: #9cc4ff; text-decoration: none; }
+    #builds a:hover { text-decoration: underline; }
+    #builds .ok { color: #7bd88f; } #builds .run { color: #ffcc66; } #builds .bad { color: #ff7a7a; }
     .tips { width: 100%; max-width: 660px; background: #232323; border: 1px solid #323232; border-radius: 14px;
       padding: 14px 18px; font-size: 14px; color: #c4c4c4; line-height: 1.55; }
     .tips b { color: #e8e8e8; }
@@ -65,6 +73,10 @@
     <button id="clearCache" type="button">Cập nhật bộ nhớ đệm</button>
   </div>
   <div id="diag">Đang kiểm tra trình duyệt…</div>
+  <div id="builds">
+    <div class="hdr"><b>Trạng thái Build Cloud (GitHub Actions)</b><button id="refreshBuilds" type="button">Làm mới</button></div>
+    <div id="buildRows">Đang tải trạng thái build…</div>
+  </div>
   <div class="tips">
     <b>Mẹo dùng nhanh:</b><br>
     • <b>PWA toàn màn hình:</b> Chia sẻ → <i>Thêm vào MH chính</i> để Safari nhường nhiều phím tắt Magic Keyboard hơn và lưu cache bền hơn.<br>
@@ -137,6 +149,36 @@
         const v = await (await fetch('versions.txt', { cache: 'no-cache' })).text();
         document.getElementById('ver').textContent = v.trim();
       } catch (_) {}
+
+      const loadBuilds = async () => {
+        const rowsEl = document.getElementById('buildRows');
+        const targets = [
+          { name: 'VectorCraft (ipad-2020)', repo: 'quocan3105/vectorcraft', wf: 'ipad-web.yml' },
+          { name: 'PhotoCraft  (ipad-2020)', repo: 'quocan3105/photocraft', wf: 'ipad-web.yml' },
+          { name: 'Pages Hub   (deploy)   ', repo: 'quocan3105/artcraft-ipad', wf: 'deploy.yml' },
+        ];
+        rowsEl.textContent = 'Đang kiểm tra GitHub Actions…';
+        const lines = await Promise.all(targets.map(async (t) => {
+          const actionsUrl = `https://github.com/${t.repo}/actions/workflows/${t.wf}`;
+          try {
+            const res = await fetch(`https://api.github.com/repos/${t.repo}/actions/workflows/${t.wf}/runs?per_page=1`, { cache: 'no-cache' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const run = data.workflow_runs && data.workflow_runs[0];
+            if (!run) return `${t.name}: <a href="${actionsUrl}" target="_blank" rel="noopener">chưa có lượt chạy</a>`;
+            const st = run.status === 'completed' ? (run.conclusion || 'done') : run.status;
+            const cls = st === 'success' ? 'ok' : (st === 'in_progress' || st === 'queued' ? 'run' : 'bad');
+            const label = st === 'success' ? '✓ xanh' : st === 'in_progress' ? '⏳ đang build' : st === 'queued' ? '⏳ chờ runner' : `✗ ${st}`;
+            const mins = Math.max(0, Math.round((Date.now() - Date.parse(run.updated_at || run.created_at)) / 60000));
+            return `${t.name}: <span class="${cls}">${label}</span> · <a href="${run.html_url}" target="_blank" rel="noopener">#${run.run_number}</a> (${mins}p trước)`;
+          } catch (e) {
+            return `${t.name}: <a href="${actionsUrl}" target="_blank" rel="noopener">mở Actions</a> (${e.message})`;
+          }
+        }));
+        rowsEl.innerHTML = lines.join('<br>');
+      };
+      document.getElementById('refreshBuilds').addEventListener('click', loadBuilds);
+      loadBuilds();
     })();
   </script>
 </body>

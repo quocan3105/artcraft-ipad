@@ -15,7 +15,7 @@ on:
         required: false
         default: "false"
   schedule:
-    - cron: "15 * * * *" # mỗi giờ phút 15: tự deploy khi có bản build mới
+    - cron: "*/15 * * * *" # mỗi 15 phút: tự deploy nhanh khi có bản build mới (skip sau ~5s nếu không đổi)
 
 permissions:
   contents: read
