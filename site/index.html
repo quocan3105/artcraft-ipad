@@ -68,17 +68,25 @@
       <b>PhotoCraft</b>
       <span>Layer, mask, PSD · S Pen Hover + nút hông &amp; Pencil 2 · Khóa góc/Zoom · SIMD + Single-WASM Code Cache</span>
     </a>
+    <a class="app" href="light/">
+      <img src="icons/lightcraft-256.png" alt="">
+      <b>LightCraft</b>
+      <span>RAW &amp; chỉnh màu Lightroom desktop · Đa luồng Web Workers + SIMD128 · Lưu OPFS/IDB · Khóa Zoom/Khung</span>
+    </a>
   </div>
 
   <div class="opts">
     <a href="vector/?scale=0.95&lock-angle=0">VectorCraft (Tab 11" · Khóa 0°)</a>
     <a href="photo/?scale=0.95&lock-angle=0">PhotoCraft (Tab 11" · Khóa 0°)</a>
+    <a href="light/?scale=0.95&lock-zoom">LightCraft (Tab 11" · Khóa Zoom)</a>
     <a href="vector/?spen=eraser">VectorCraft (Nút hông = Tẩy)</a>
     <a href="photo/?spen=eraser">PhotoCraft (Nút hông = Tẩy)</a>
+    <a href="light/?perf">LightCraft (Perf HUD)</a>
     <a href="photo/?perf">PhotoCraft (Perf HUD)</a>
     <a href="photo/?perf&webgl">PhotoCraft (Perf + WebGL2)</a>
     <a href="vector/?scale=1.15">VectorCraft (UI 115%)</a>
     <a href="photo/?scale=1.15">PhotoCraft (UI 115%)</a>
+    <a href="light/?scale=1.15">LightCraft (UI 115%)</a>
     <button id="prewarmBtn" class="go" type="button">Tải sẵn offline (Pre-warm)</button>
     <button id="clearCache" class="warn" type="button">Cập nhật bộ nhớ đệm</button>
   </div>
@@ -104,7 +112,7 @@
   </div>
 
   <footer>
-    Bản tối ưu cá nhân cho Galaxy Tab S8 (S Pen + DeX) &amp; iPad Pro 2020 · Dựa trên mã nguồn mở PhotoCraft &amp; VectorCraft (MIT/Apache-2.0) của nhóm ArtCraft.<br>
+    Bản tối ưu cá nhân cho Galaxy Tab S8 (S Pen + DeX) &amp; iPad Pro 2020 · Dựa trên mã nguồn mở PhotoCraft, VectorCraft &amp; LightCraft (MIT/Apache-2.0) của nhóm ArtCraft.<br>
     Phiên bản hiện tại: <span id="ver">?</span>
   </footer>
 
@@ -174,7 +182,7 @@
             if (ev.data && ev.data.type === 'CACHE_CLEARED') location.reload();
             if (ev.data && ev.data.type === 'PREWARM_DONE') {
               const btn = document.getElementById('prewarmBtn');
-              btn.textContent = `✓ Đã lưu offline (VC: ${ev.data.vectorFiles}, PC: ${ev.data.photoFiles} file)`;
+              btn.textContent = `✓ Đã lưu offline (VC: ${ev.data.vectorFiles}, PC: ${ev.data.photoFiles}, LC: ${ev.data.lightFiles || 0} file)`;
             }
           });
         } catch (e) {
@@ -187,7 +195,7 @@
       document.getElementById('prewarmBtn').addEventListener('click', () => {
         const btn = document.getElementById('prewarmBtn');
         if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-          btn.textContent = '⏳ Đang tải sẵn cả 2 app…';
+          btn.textContent = '⏳ Đang tải sẵn cả 3 app…';
           navigator.serviceWorker.controller.postMessage('PREWARM');
         } else {
           btn.textContent = 'Tải lại trang 1 lần để bật SW';
@@ -216,6 +224,7 @@
         const targets = [
           { name: 'VectorCraft (tablet)', repo: 'quocan3105/vectorcraft', wf: 'ipad-web.yml' },
           { name: 'PhotoCraft  (tablet)', repo: 'quocan3105/photocraft', wf: 'ipad-web.yml' },
+          { name: 'LightCraft  (tablet)', repo: 'quocan3105/lightcraft', wf: 'ipad-web.yml' },
           { name: 'Pages Hub   (deploy)', repo: 'quocan3105/artcraft-ipad', wf: 'deploy.yml' },
         ];
         rowsEl.textContent = 'Đang kiểm tra GitHub Actions…';

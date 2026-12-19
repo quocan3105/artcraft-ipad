@@ -56,7 +56,8 @@ jobs:
           }
           p_stamp=$(stamp_for quocan3105/photocraft 'photocraft-web-ipad.zip' storytold/photocraft photocraft)
           v_stamp=$(stamp_for quocan3105/vectorcraft 'vectorcraft-web-ipad.zip' storytold/vectorcraft vectorcraft)
-          desired="${p_stamp} · ${v_stamp}"
+          l_stamp=$(stamp_for quocan3105/lightcraft 'lightcraft-web-ipad.zip' storytold/lightcraft lightcraft)
+          desired="${p_stamp} · ${v_stamp} · ${l_stamp}"
           echo "DESIRED=$desired" >> "$GITHUB_ENV"
           echo "Desired stamp: $desired"
 
@@ -82,8 +83,10 @@ jobs:
               echo "Fetched $fork_repo ($fork_pat)" >&2
             else
               rm -f dl/$dest/*.zip
-              gh release download -R "$up_repo" -p "$up_pat" -D dl/$dest
-              echo "Fetched upstream $up_repo ($up_pat)" >&2
+              local up_tag
+              up_tag=$(gh release list -R "$up_repo" --exclude-pre-releases --exclude-drafts -L 1 --json tagName --jq '.[0].tagName')
+              gh release download "$up_tag" -R "$up_repo" -p "$up_pat" -D dl/$dest
+              echo "Fetched upstream $up_repo ($up_tag / $up_pat)" >&2
             fi
             unzip -q dl/$dest/*.zip -d dl/$dest/x
             local inner; inner=$(find dl/$dest/x -mindepth 1 -maxdepth 1 -type d | head -n1)
@@ -92,6 +95,7 @@ jobs:
           cp -a site/. _site/
           fetch_with_fallback quocan3105/photocraft 'photocraft-web-ipad.zip' storytold/photocraft 'photocraft-web-*.zip' photo
           fetch_with_fallback quocan3105/vectorcraft 'vectorcraft-web-ipad.zip' storytold/vectorcraft 'vectorcraft-web-*.zip' vector
+          fetch_with_fallback quocan3105/lightcraft 'lightcraft-web-ipad.zip' storytold/lightcraft 'lightcraft-web-*.zip' light
           echo "$DESIRED" > _site/versions.txt
           touch _site/.nojekyll
           cat _site/versions.txt
