@@ -26,13 +26,16 @@ if [[ "$ARCH" == "x86_64" ]]; then
   fi
 fi
 
-echo "==> [4/6] Installing Google Antigravity CLI (agy) & registering artcraft-cloud MCP..."
-export PATH="$HOME/.local/bin:$PATH"
+echo "==> [4/6] Installing Google Antigravity CLI (agy), OpenCode CLI & registering MCPs..."
+export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 if ! command -v agy >/dev/null 2>&1; then
   curl -fsSL https://antigravity.google/cli/install.sh | bash || echo "  (skipped agy install; run 'curl -fsSL https://antigravity.google/cli/install.sh | bash' manually)"
 fi
-if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
-  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+if ! command -v opencode >/dev/null 2>&1; then
+  curl -fsSL https://opencode.ai/install | bash || curl -fsSL https://opencode.ai/v2/install | bash || echo "  (skipped opencode install; run 'curl -fsSL https://opencode.ai/install | bash' manually)"
+fi
+if ! grep -q '\.opencode/bin' "$HOME/.bashrc" 2>/dev/null; then
+  echo 'export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"' >> "$HOME/.bashrc"
 fi
 mkdir -p "$HOME/.gemini/config"
 if [[ ! -f "$HOME/.gemini/config/mcp_config.json" ]]; then
@@ -42,6 +45,13 @@ if [[ ! -f "$HOME/.gemini/config/mcp_config.json" ]]; then
     "artcraft-cloud": {
       "command": "node",
       "args": ["$ROOT/tools/artcraft-mcp/server.js"],
+      "env": {
+        "ARTCRAFT_ROOT": "$ROOT"
+      }
+    },
+    "opencode-worker": {
+      "command": "node",
+      "args": ["$ROOT/tools/opencode-mcp/server.js"],
       "env": {
         "ARTCRAFT_ROOT": "$ROOT"
       }

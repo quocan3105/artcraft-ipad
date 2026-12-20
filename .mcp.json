@@ -3,6 +3,10 @@
     "artcraft-cloud": {
       "command": "node",
       "args": ["tools/artcraft-mcp/server.js"]
+    },
+    "opencode-worker": {
+      "command": "node",
+      "args": ["tools/opencode-mcp/server.js"]
     }
   }
 }

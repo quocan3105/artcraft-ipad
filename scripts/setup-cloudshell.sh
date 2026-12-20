@@ -14,20 +14,28 @@ append_once() {
   local line="$1"
   grep -Fqx "$line" "$HOME/.bashrc" 2>/dev/null || echo "$line" >> "$HOME/.bashrc"
 }
-append_once 'export PATH="$HOME/.local/bin:$PATH"'
+append_once 'export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"'
 append_once 'export ARTCRAFT_ROOT="$HOME/artcraft-ipad"'
 append_once 'export CARGO_TARGET_DIR="/tmp/cargo-target"'
+export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 export ARTCRAFT_ROOT="$WORKSPACE"
 export CARGO_TARGET_DIR="/tmp/cargo-target"
 
-echo "==> [2/5] Installing Google Antigravity CLI (agy) into ~/.local/bin..."
+echo "==> [2/6] Installing Google Antigravity CLI (agy) into ~/.local/bin..."
 if ! command -v agy >/dev/null 2>&1; then
   curl -fsSL https://antigravity.google/cli/install.sh | bash
 else
   echo "  agy already installed: $(command -v agy)"
 fi
 
-echo "==> [3/5] Installing persistent GitHub CLI (gh) into ~/.local/bin..."
+echo "==> [3/6] Installing OpenCode CLI (free models) into ~/.opencode/bin..."
+if ! command -v opencode >/dev/null 2>&1; then
+  curl -fsSL https://opencode.ai/install | bash || curl -fsSL https://opencode.ai/v2/install | bash || echo "  (skipped opencode install; run 'curl -fsSL https://opencode.ai/install | bash' manually)"
+else
+  echo "  opencode already installed: $(command -v opencode)"
+fi
+
+echo "==> [4/6] Installing persistent GitHub CLI (gh) into ~/.local/bin..."
 if [[ ! -x "$BIN_DIR/gh" ]]; then
   GH_TAG="$(curl -fsSL https://api.github.com/repos/cli/cli/releases/latest | grep -oE '"tag_name":\s*"v[^"]+"' | head -n1 | cut -d'"' -f4)"
   GH_VER="${GH_TAG#v}"
@@ -46,7 +54,7 @@ else
   echo "  gh already installed in $BIN_DIR/gh"
 fi
 
-echo "==> [4/5] Syncing Hub + 4 Craft forks (shallow --depth=10 to save 5 GB \$HOME)..."
+echo "==> [5/6] Syncing Hub + 4 Craft forks (shallow --depth=10 to save 5 GB \$HOME)..."
 if [[ -d "$WORKSPACE/.git" ]]; then
   git -C "$WORKSPACE" pull --ff-only origin main || true
 else
@@ -65,7 +73,7 @@ for app in photocraft vectorcraft lightcraft cadcraft; do
 done
 chmod +x "$WORKSPACE"/scripts/*.sh 2>/dev/null || true
 
-echo "==> [5/5] Registering artcraft-cloud MCP in ~/.gemini/config/mcp_config.json..."
+echo "==> [6/6] Registering artcraft-cloud + opencode-worker MCPs in ~/.gemini/config/mcp_config.json..."
 node -e '
 const fs = require("fs");
 const p = process.env.HOME + "/.gemini/config/mcp_config.json";
@@ -77,6 +85,11 @@ if (!cfg.mcpServers || typeof cfg.mcpServers !== "object") cfg.mcpServers = {};
 cfg.mcpServers["artcraft-cloud"] = {
   command: "node",
   args: [process.env.HOME + "/artcraft-ipad/tools/artcraft-mcp/server.js"],
+  env: { ARTCRAFT_ROOT: process.env.HOME + "/artcraft-ipad" }
+};
+cfg.mcpServers["opencode-worker"] = {
+  command: "node",
+  args: [process.env.HOME + "/artcraft-ipad/tools/opencode-mcp/server.js"],
   env: { ARTCRAFT_ROOT: process.env.HOME + "/artcraft-ipad" }
 };
 fs.writeFileSync(p, JSON.stringify(cfg, null, 2) + "\n", "utf8");
