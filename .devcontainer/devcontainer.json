@@ -21,7 +21,8 @@
   },
   "remoteEnv": {
     "ARTCRAFT_ROOT": "${containerWorkspaceFolder}",
-    "CARGO_INCREMENTAL": "0"
+    "CARGO_INCREMENTAL": "0",
+    "PATH": "${containerEnv:HOME}/.local/bin:${containerEnv:PATH}"
   },
   "forwardPorts": [4789, 8080],
   "portsAttributes": {

@@ -15,7 +15,24 @@ Toàn bộ dự án **Craft Studio Tablet** (Hub + 4 app: VectorCraft, PhotoCraf
 
 ---
 
-## 2. Dùng Claude Code ngay trong Workspace trên Tab S8 (không cần laptop)
+## 2. Dùng Google Antigravity (`agy` CLI — dùng thẳng gói Google AI Pro, không tốn thêm API!)
+Google Antigravity chưa có app Android `.apk` riêng, nhưng **Antigravity CLI (`agy`)** chạy 100% độc lập ngay trong máy ảo GitHub Codespaces — dùng trực tiếp gói **Google AI Pro** (Gemini 4 Neon, Carbon, Hydrogen, Orchestrator), **không cần mua API key**, **không cần laptop**:
+1. Trong Terminal của GitHub Codespaces (mở ngay trên Chrome / Samsung DeX của Tab S8), đăng nhập Google lần đầu:
+   ```bash
+   agy login --no-browser
+   ```
+2. Copy link đăng nhập hiện ra mở trong tab Chrome trên Tab S8 → đăng nhập tài khoản Google có gói **Google AI Pro** → copy mã xác nhận dán lại vào Terminal.
+3. Gõ lệnh sau để dùng Antigravity đầy đủ (đọc/sửa file, chạy lệnh, đã gắn sẵn MCP `artcraft-cloud` trong `~/.gemini/config/mcp_config.json`):
+   ```bash
+   agy
+   ```
+   *(Kiểm tra gói/hạn mức bất cứ lúc nào bằng `/usage` và kiểm tra MCP bằng `/mcp` bên trong `agy`).*
+
+*(Ngoài ra bạn cũng có thể cài thêm extension **Antigravity for Visual Studio Code** ngay trong VS Code Web của Codespaces, hoặc chạy song song `claude` nếu dùng Claude Code).*
+
+---
+
+## 2b. Dùng Claude Code ngay trong Workspace trên Tab S8 (tùy chọn)
 Trong Terminal của GitHub Codespaces:
 ```bash
 claude

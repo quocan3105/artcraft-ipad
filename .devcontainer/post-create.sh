@@ -4,16 +4,16 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-echo "==> [1/5] Installing Linux build/test tools (binaryen wasm-opt, zip, pkg-config, X11/GL dev libs)..."
+echo "==> [1/6] Installing Linux build/test tools (binaryen wasm-opt, zip, pkg-config, X11/GL dev libs)..."
 sudo apt-get update -qq
 sudo apt-get install -y --no-install-recommends \
   binaryen zip unzip curl jq pkg-config \
   libxkbcommon-dev libfontconfig1-dev libfreetype-dev libgl1-mesa-dev >/dev/null
 
-echo "==> [2/5] Ensuring Rust 1.100.0 + wasm32-unknown-unknown..."
+echo "==> [2/6] Ensuring Rust 1.100.0 + wasm32-unknown-unknown..."
 rustup target add wasm32-unknown-unknown >/dev/null 2>&1 || true
 
-echo "==> [3/5] Installing prebuilt trunk (0.21.14) and wasm-bindgen-cli (0.2.129)..."
+echo "==> [3/6] Installing prebuilt trunk (0.21.14) and wasm-bindgen-cli (0.21.129 -> 0.2.129)..."
 ARCH="$(uname -m)"
 if [[ "$ARCH" == "x86_64" ]]; then
   if ! command -v trunk >/dev/null 2>&1; then
@@ -26,12 +26,37 @@ if [[ "$ARCH" == "x86_64" ]]; then
   fi
 fi
 
-echo "==> [4/5] Installing Claude Code CLI (@anthropic-ai/claude-code)..."
+echo "==> [4/6] Installing Google Antigravity CLI (agy) & registering artcraft-cloud MCP..."
+export PATH="$HOME/.local/bin:$PATH"
+if ! command -v agy >/dev/null 2>&1; then
+  curl -fsSL https://antigravity.google/cli/install.sh | bash || echo "  (skipped agy install; run 'curl -fsSL https://antigravity.google/cli/install.sh | bash' manually)"
+fi
+if ! grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+  echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
+fi
+mkdir -p "$HOME/.gemini/config"
+if [[ ! -f "$HOME/.gemini/config/mcp_config.json" ]]; then
+  cat > "$HOME/.gemini/config/mcp_config.json" <<JSON
+{
+  "mcpServers": {
+    "artcraft-cloud": {
+      "command": "node",
+      "args": ["$ROOT/tools/artcraft-mcp/server.js"],
+      "env": {
+        "ARTCRAFT_ROOT": "$ROOT"
+      }
+    }
+  }
+}
+JSON
+fi
+
+echo "==> [5/6] Installing Claude Code CLI (@anthropic-ai/claude-code)..."
 if ! command -v claude >/dev/null 2>&1; then
   npm install -g @anthropic-ai/claude-code >/dev/null 2>&1 || echo "  (skipped npm install claude-code; run 'npm i -g @anthropic-ai/claude-code' manually if needed)"
 fi
 
-echo "==> [5/5] Syncing 4 Craft forks on branch ipad-2020..."
+echo "==> [6/6] Syncing 4 Craft forks on branch ipad-2020..."
 chmod +x "$ROOT"/scripts/*.sh 2>/dev/null || true
 bash "$ROOT/scripts/sync-forks.sh"
 
@@ -40,12 +65,13 @@ cat <<'EOF'
 ======================================================================
   Craft Studio Cloud Workspace READY!
 ======================================================================
-  • Multi-repo VS Code workspace:  artcraft.code-workspace
-  • Chay Claude Code ngay:         claude
-  • Bat cong MCP + AI Prompt UI:   ./scripts/start-mcp.sh  (port 4789)
-  • Kiem tra build/deploy cloud:   ./scripts/cloud.sh status
-  • Trigger build 1 app:           ./scripts/cloud.sh build lightcraft
-  • Deploy lai Hub Pages:          ./scripts/cloud.sh deploy
-  • Live Hub (4 apps):             https://quocan3105.github.io/artcraft-ipad/
+  • Google Antigravity CLI (Google AI Pro, 0 ton API):
+      1) Dang nhap lan dau:   agy login --no-browser
+      2) Chay Antigravity:    agy
+  • Claude Code CLI:          claude
+  • Multi-repo VS Code:       artcraft.code-workspace
+  • Cong MCP + AI Prompt UI:  ./scripts/start-mcp.sh  (port 4789)
+  • Kiem tra/build/deploy:    ./scripts/cloud.sh status | build <app> | deploy
+  • Live Hub (4 apps):        https://quocan3105.github.io/artcraft-ipad/
 ======================================================================
 EOF
