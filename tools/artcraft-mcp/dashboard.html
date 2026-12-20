@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArtCraft MCP Gateway · Cổng kết nối &amp; AI Prompt</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d11;
+      --surface: #12151c;
+      --surface-2: #181c25;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #eef1f7;
+      --muted: #8f99ad;
+      --accent: #4f8cff;
+      --accent-soft: rgba(79, 140, 255, 0.14);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      background: radial-gradient(900px 420px at 50% -120px, rgba(79, 140, 255, 0.14), transparent 70%), var(--bg);
+      color: var(--text); font: 14px/1.55 var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 18px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .dot-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #4f8cff, #7c5cff);
+      display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff;
+      box-shadow: 0 8px 24px rgba(79, 140, 255, 0.25);
+    }
+    h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+    .pill.live { color: var(--ok); border-color: rgba(52, 211, 153, 0.3); background: rgba(52, 211, 153, 0.08); }
+    .pill.lan { color: #93c5fd; border-color: rgba(79, 140, 255, 0.35); background: var(--accent-soft); }
+    .pill i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+    @media (min-width: 860px) { .grid-2 { grid-template-columns: 1.05fr 0.95fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card.highlight {
+      border-color: rgba(79, 140, 255, 0.38);
+      box-shadow: 0 0 0 1px rgba(79, 140, 255, 0.12), 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .card-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .card-hdr h2 { margin: 0; font-size: 15px; font-weight: 600; }
+    .hint { color: var(--muted); font-size: 12.5px; }
+
+    .seg {
+      display: inline-flex; background: var(--bg); padding: 3px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 7px;
+      font: 500 12.5px var(--sans); cursor: pointer; transition: background .12s, color .12s;
+    }
+    .seg button.active { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+
+    .addr-row {
+      display: flex; align-items: center; gap: 8px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    }
+    .addr-tag {
+      font: 600 11px var(--mono); padding: 3px 7px; border-radius: 6px;
+      background: var(--accent-soft); color: #93c5fd; flex-shrink: 0;
+    }
+    .addr-val {
+      font: 13px var(--mono); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+      user-select: all;
+    }
+    select, input[type="text"], textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font: 13px var(--sans); outline: none;
+      transition: border-color .15s;
+    }
+    select:focus, input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+    textarea {
+      font: 12.5px/1.6 var(--mono); min-height: 230px; resize: vertical;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+      border-radius: 9px; padding: 7px 12px; font: 500 12.5px var(--sans); cursor: pointer;
+      transition: transform .1s, background .12s, border-color .12s; white-space: nowrap;
+    }
+    .btn:hover { background: #212734; border-color: rgba(255,255,255,.26); }
+    .btn:active { transform: scale(.98); }
+    .btn.primary {
+      background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: 9px 16px;
+    }
+    .btn.primary:hover { background: #3b7bff; }
+    .btn.ok { background: rgba(52, 211, 153, 0.15); border-color: rgba(52, 211, 153, 0.45); color: var(--ok); }
+
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+    .preset-bar button {
+      background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font: 500 12px var(--sans); cursor: pointer;
+    }
+    .preset-bar button.active { background: var(--accent-soft); color: #bfdbfe; border-color: rgba(79, 140, 255, 0.45); }
+
+    pre {
+      margin: 0; background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; font: 12px/1.55 var(--mono); color: #c7d2e5; overflow-x: auto; user-select: all;
+    }
+    .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .st-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font: 12px/1.55 var(--mono); color: var(--muted);
+    }
+    .st-box b { color: var(--text); font-family: var(--sans); display: block; margin-bottom: 3px; font-size: 13px; }
+    .c-ok { color: var(--ok); } .c-warn { color: var(--warn); } .c-bad { color: var(--bad); }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    a { color: #93c5fd; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="dot-logo">AC</div>
+        <div>
+          <h1>ArtCraft MCP Gateway</h1>
+          <div class="sub">Cổng kết nối MCP 1 chạm cho máy local &amp; máy khác trong LAN · Kèm sẵn Prompt cho AI Agent</div>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill live"><i></i><span id="badgeOnline">Online</span></span>
+        <span class="pill" id="badgeMode">Đang đọc cấu hình…</span>
+        <a class="pill" href="https://quocan3105.github.io/artcraft-ipad/" target="_blank" rel="noopener">Mở Craft Studio Hub ↗</a>
+      </div>
+    </header>
+
+    <!-- Prominent AI Agent Prompt Box -->
+    <section class="card highlight">
+      <div class="card-hdr">
+        <div>
+          <h2>Ô Prompt sẵn cho AI Agent (Copy &amp; Paste chạy ngay)</h2>
+          <div class="hint">Tự động gắn sẵn địa chỉ cổng MCP, 5 công cụ điều khiển và link Hub 4 app (VectorCraft · PhotoCraft · LightCraft · CADCraft).</div>
+        </div>
+        <button class="btn primary" id="copyPromptBtn" type="button">Copy Prompt cho AI Agent</button>
+        <span id="copyToast" class="hint" style="display:none; color:var(--ok); font-weight:600;">Đã copy!</span>
+      </div>
+
+      <div class="preset-bar" id="promptPresets">
+        <button type="button" class="active" data-preset="manage">Quản lý dự án &amp; Hub</button>
+        <button type="button" data-preset="debug">Kiểm tra &amp; sửa lỗi Build Cloud</button>
+        <button type="button" data-preset="lan">Kết nối từ máy khác (LAN)</button>
+        <button type="button" data-preset="apps">Chạy lệnh / tối ưu 4 app</button>
+      </div>
+
+      <input id="customTask" type="text" placeholder="Nhập thêm yêu cầu riêng của bạn (tùy chọn) — sẽ tự ghép vào cuối prompt…">
+      <textarea id="promptBox" spellcheck="false"></textarea>
+    </section>
+
+    <div class="grid grid-2">
+      <!-- Connection Address Card -->
+      <section class="card">
+        <div class="card-hdr">
+          <h2>Địa chỉ Cổng MCP</h2>
+          <div class="seg" id="scopeSwitch">
+            <button type="button" class="active" data-scope="local">Máy này (Local)</button>
+            <button type="button" data-scope="lan">Máy khác (LAN)</button>
+          </div>
+        </div>
+
+        <div id="lanPickerWrap" style="display:none">
+          <select id="lanSelect"></select>
+        </div>
+
+        <div class="addr-row">
+          <span class="addr-tag">HTTP MCP</span>
+          <span class="addr-val" id="mcpUrlVal">http://127.0.0.1:4789/mcp</span>
+          <button class="btn" data-copy-target="mcpUrlVal" type="button">Copy</button>
+        </div>
+        <div class="addr-row">
+          <span class="addr-tag">SSE MCP</span>
+          <span class="addr-val" id="sseUrlVal">http://127.0.0.1:4789/sse</span>
+          <button class="btn" data-copy-target="sseUrlVal" type="button">Copy</button>
+        </div>
+
+        <div class="hint" id="lanNotice"></div>
+        <div class="hint">
+          • Dùng trên máy này: chạy <code>start-gateway.cmd</code> (chỉ mở <code>127.0.0.1</code>).<br>
+          • Nối từ máy khác chung Wi-Fi/LAN: chạy <code>start-gateway-lan.cmd</code> (mở <code>0.0.0.0:4789</code>).
+        </div>
+      </section>
+
+      <!-- One-click Client Config Card -->
+      <section class="card">
+        <div class="card-hdr">
+          <h2>Cấu hình JSON cho AI Client</h2>
+          <button class="btn" id="copyConfigBtn" type="button">Copy JSON</button>
+        </div>
+        <div class="seg" id="clientTabs">
+          <button type="button" class="active" data-client="antigravity">Antigravity (mcp_config.json)</button>
+          <button type="button" data-client="cursor">Cursor / Windsurf</button>
+          <button type="button" data-client="opencode">Claude / OpenCode</button>
+          <button type="button" data-client="stdio">Stdio Local</button>
+        </div>
+        <pre id="configPreview"></pre>
+      </section>
+    </div>
+
+    <!-- Live Cloud & Hub Status -->
+    <section class="card">
+      <div class="card-hdr">
+        <div>
+          <h2>Trạng thái Live (GitHub Actions &amp; Craft Studio Hub)</h2>
+          <div class="hint">Gọi trực tiếp tool <code>artcraft_status</code> qua cổng MCP local.</div>
+        </div>
+        <button class="btn" id="refreshStatusBtn" type="button">Kiểm tra ngay</button>
+      </div>
+      <div class="status-grid" id="statusGrid">
+        <div class="st-box"><b>Sẵn sàng</b>Bấm "Kiểm tra ngay" để lấy trạng thái mới nhất của 4 app &amp; Hub.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      let info = null;
+      let scope = 'local';
+      let selectedLanIdx = 0;
+      let activePreset = 'manage';
+      let activeClient = 'antigravity';
+
+      const $ = (id) => document.getElementById(id);
+
+      function activeEndpoints() {
+        if (!info) return { mcpUrl: 'http://127.0.0.1:4789/mcp', sseUrl: 'http://127.0.0.1:4789/sse', baseUrl: 'http://127.0.0.1:4789' };
+        if (scope === 'lan' && info.lan && info.lan.length > 0) {
+          return info.lan[selectedLanIdx] || info.lan[0];
+        }
+        return info.local;
+      }
+
+      async function copyText(text, btn) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ Đã copy';
+          btn.classList.add('ok');
+          setTimeout(() => { btn.textContent = orig; btn.classList.remove('ok'); }, 1500);
+        }
+      }
+
+      function renderAddresses() {
+        const ep = activeEndpoints();
+        $('mcpUrlVal').textContent = ep.mcpUrl;
+        $('sseUrlVal').textContent = ep.sseUrl;
+
+        const lanWrap = $('lanPickerWrap');
+        const notice = $('lanNotice');
+        if (scope === 'lan') {
+          if (info && info.lan && info.lan.length > 0) {
+            lanWrap.style.display = 'block';
+            notice.innerHTML = info.lanEnabled
+              ? '<span class="c-ok">✓ Gateway đang mở LAN (0.0.0.0) — máy khác trong cùng Wi-Fi có thể kết nối trực tiếp vào địa chỉ trên.</span>'
+              : '<span class="c-warn">⚠ Gateway hiện đang chạy chế độ Local-only (127.0.0.1). Hãy chạy <code>start-gateway-lan.cmd</code> để máy khác nối vào địa chỉ LAN này.</span>';
+          } else {
+            lanWrap.style.display = 'none';
+            notice.innerHTML = '<span class="c-warn">Chưa phát hiện IP LAN IPv4 (đang hiển thị Localhost).</span>';
+          }
+        } else {
+          lanWrap.style.display = 'none';
+          notice.innerHTML = '<span class="c-ok">✓ Địa chỉ nội bộ cho AI Agent chạy ngay trên máy Windows này.</span>';
+        }
+      }
+
+      function renderConfig() {
+        const ep = activeEndpoints();
+        const authNote = info && info.authEnabled ? { headers: { Authorization: 'Bearer <MCP_TOKEN>' } } : {};
+        let obj;
+        if (activeClient === 'antigravity') {
+          obj = {
+            mcpServers: {
+              'artcraft-cloud-http': Object.assign({ serverUrl: ep.mcpUrl }, authNote),
+            },
+          };
+        } else if (activeClient === 'cursor') {
+          obj = {
+            mcpServers: {
+              'artcraft-cloud': Object.assign({ url: ep.mcpUrl }, authNote),
+            },
+          };
+        } else if (activeClient === 'opencode') {
+          obj = {
+            mcp: {
+              'artcraft-cloud': Object.assign({ type: 'remote', url: ep.mcpUrl, enabled: true }, authNote),
+            },
+          };
+        } else {
+          obj = {
+            mcpServers: {
+              'artcraft-cloud': {
+                command: 'node',
+                args: ['C:/ARTCRAFT/tools/artcraft-mcp/server.js'],
+                env: { ARTCRAFT_ROOT: 'C:\\ARTCRAFT' },
+              },
+            },
+          };
+        }
+        $('configPreview').textContent = JSON.stringify(obj, null, 2);
+      }
+
+      function renderPrompt() {
+        const ep = activeEndpoints();
+        const custom = $('customTask').value.trim();
+        const authLine = info && info.authEnabled ? '\n- Xác thực: gửi header `Authorization: Bearer <MCP_TOKEN>`.' : '';
+        const baseHeader =
+`Bạn đang kết nối tới hệ thống ArtCraft Tablet Web thông qua MCP server \`artcraft-cloud\`:
+- Cổng MCP Streamable HTTP: ${ep.mcpUrl}
+- Cổng MCP SSE dự phòng:   ${ep.sseUrl}${authLine}
+- Hub Web 4 ứng dụng:       https://quocan3105.github.io/artcraft-ipad/ (VectorCraft, PhotoCraft, LightCraft, CADCraft)
+- 5 công cụ MCP khả dụng:   \`artcraft_status\`, \`artcraft_build_logs\`, \`artcraft_trigger\`, \`artcraft_handoff\`, \`artcraft_tablet_usb\`.
+- Quy tắc quan trọng: KHÔNG chạy cargo/rustc/trunk nặng trên máy Windows local; mọi bản build WASM phải chạy trên GitHub Actions cloud.`;
+
+        const presets = {
+          manage:
+`${baseHeader}
+
+Nhiệm vụ ngay bây giờ:
+1. Gọi \`artcraft_status\` để kiểm tra trạng thái live của Hub và lượt build mới nhất của cả 4 app (PhotoCraft, VectorCraft, LightCraft, CADCraft).
+2. Tóm tắt ngắn gọn app nào đã xanh, app nào đang build hoặc lỗi, và đề xuất bước tiếp theo.`,
+          debug:
+`${baseHeader}
+
+Nhiệm vụ ngay bây giờ:
+1. Gọi \`artcraft_status\` tìm các lượt build GitHub Actions bị lỗi hoặc treo.
+2. Gọi \`artcraft_build_logs\` cho app đang lỗi (failed_only=true), phân tích nguyên nhân gốc, sửa code tối gọn rồi push lại nhánh \`ipad-2020\` để build lại trên cloud.`,
+          lan:
+`${baseHeader}
+
+Ngữ cảnh kết nối từ máy khác trong mạng LAN:
+- Hãy kết nối trực tiếp tới cổng MCP từ xa tại: ${ep.mcpUrl} (hoặc SSE: ${ep.sseUrl}).
+- Sau khi kết nối thành công, gọi \`artcraft_status\` và \`artcraft_handoff(action="read")\` để nắm toàn bộ bối cảnh dự án rồi chờ lệnh tiếp theo của tôi.`,
+          apps:
+`${baseHeader}
+
+Nhiệm vụ tối ưu 4 app trên Galaxy Tab S8 (S Pen + DeX) & iPad Pro 2020 (Apple Pencil 2 + Magic Keyboard):
+1. Đọc ngữ cảnh hiện tại bằng \`artcraft_handoff(action="read")\` và kiểm tra trạng thái bằng \`artcraft_status\`.
+2. Giữ nguyên giao diện desktop chuẩn Illustrator/Photoshop/Lightroom/CAD, ưu tiên tốc độ mở tức thì, mượt 120 Hz, khóa khung/zoom và dùng worker OpenCode khi cần để tiết kiệm token.`,
+        };
+
+        let text = presets[activePreset] || presets.manage;
+        if (custom) {
+          text += `\n\nYêu cầu cụ thể của tôi:\n${custom}`;
+        }
+        $('promptBox').value = text;
+      }
+
+      async function loadInfo() {
+        try {
+          const res = await fetch('/api/info', { cache: 'no-store' });
+          info = await res.json();
+          $('badgeOnline').textContent = `Online · v${info.version} · :${info.port}`;
+          const modeEl = $('badgeMode');
+          modeEl.textContent = info.lanEnabled ? 'Chế độ: Local + LAN (0.0.0.0)' : 'Chế độ: Chỉ Local (127.0.0.1)';
+          if (info.lanEnabled) modeEl.classList.add('lan');
+
+          const sel = $('lanSelect');
+          sel.innerHTML = '';
+          for (const [idx, item] of (info.lan || []).entries()) {
+            const opt = document.createElement('option');
+            opt.value = String(idx);
+            opt.textContent = `${item.ip} (${item.iface}) — ${item.mcpUrl}`;
+            sel.appendChild(opt);
+          }
+          if (info.lanEnabled && info.lan && info.lan.length > 0) {
+            scope = 'lan';
+            document.querySelectorAll('#scopeSwitch button').forEach((b) => b.classList.toggle('active', b.dataset.scope === 'lan'));
+          }
+        } catch (err) {
+          $('badgeOnline').textContent = 'Lỗi đọc /api/info';
+        }
+        renderAddresses();
+        renderConfig();
+        renderPrompt();
+      }
+
+      async function refreshStatus() {
+        const grid = $('statusGrid');
+        grid.innerHTML = '<div class="st-box"><b>Đang tải…</b>Đang kiểm tra GitHub Actions &amp; Hub Pages…</div>';
+        try {
+          const res = await fetch('/api/status', { cache: 'no-store' });
+          const payload = await res.json();
+          if (!payload.ok || !payload.data) throw new Error(payload.error || 'Status failed');
+          const d = payload.data;
+          const cards = [];
+
+          const eps = d.livePages && d.livePages.endpoints ? Object.entries(d.livePages.endpoints) : [];
+          cards.push(`<div class="st-box"><b>Hub Pages Live</b>${eps.map(([k, v]) => `${k}: <span class="${String(v).includes('200') ? 'c-ok' : 'c-bad'}">${v}</span>`).join('<br>')}</div>`);
+
+          for (const [app, runs] of Object.entries(d.cloudRuns || {})) {
+            const r = Array.isArray(runs) ? runs[0] : null;
+            if (!r) {
+              cards.push(`<div class="st-box"><b>${app}</b>Chưa có lượt chạy</div>`);
+              continue;
+            }
+            const st = r.status === 'completed' ? (r.conclusion || 'done') : r.status;
+            const cls = st === 'success' ? 'c-ok' : (st === 'in_progress' || st === 'queued' ? 'c-warn' : 'c-bad');
+            const git = d.localGit && d.localGit[app];
+            const gitLine = git ? (git.missing ? 'local: chưa clone' : `git: ${git.branch} (${git.clean ? 'sạch' : git.changes.length + ' thay đổi'})`) : '';
+            cards.push(`<div class="st-box"><b>${app}</b>Cloud: <span class="${cls}">${st}</span><br><a href="${r.url}" target="_blank" rel="noopener">Run #${r.databaseId} ↗</a><br>${gitLine}</div>`);
+          }
+          grid.innerHTML = cards.join('');
+        } catch (err) {
+          grid.innerHTML = `<div class="st-box"><b>Không tải được trạng thái</b><span class="c-bad">${err.message}</span></div>`;
+        }
+      }
+
+      document.querySelectorAll('#scopeSwitch button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          scope = btn.dataset.scope;
+          document.querySelectorAll('#scopeSwitch button').forEach((b) => b.classList.toggle('active', b === btn));
+          renderAddresses();
+          renderConfig();
+          renderPrompt();
+        });
+      });
+
+      $('lanSelect').addEventListener('change', (e) => {
+        selectedLanIdx = Number(e.target.value) || 0;
+        renderAddresses();
+        renderConfig();
+        renderPrompt();
+      });
+
+      document.querySelectorAll('#promptPresets button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePreset = btn.dataset.preset;
+          document.querySelectorAll('#promptPresets button').forEach((b) => b.classList.toggle('active', b === btn));
+          renderPrompt();
+        });
+      });
+
+      $('customTask').addEventListener('input', renderPrompt);
+
+      document.querySelectorAll('#clientTabs button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeClient = btn.dataset.client;
+          document.querySelectorAll('#clientTabs button').forEach((b) => b.classList.toggle('active', b === btn));
+          renderConfig();
+        });
+      });
+
+      document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+        btn.addEventListener('click', () => copyText($(btn.dataset.copyTarget).textContent, btn));
+      });
+
+      $('copyPromptBtn').addEventListener('click', async () => {
+        await copyText($('promptBox').value, $('copyPromptBtn'));
+        const toast = $('copyToast');
+        toast.style.display = 'inline';
+        setTimeout(() => { toast.style.display = 'none'; }, 2200);
+      });
+      $('copyConfigBtn').addEventListener('click', () => copyText($('configPreview').textContent, $('copyConfigBtn')));
+      $('refreshStatusBtn').addEventListener('click', refreshStatus);
+
+      loadInfo();
+    })();
+  </script>
+</body>
+</html>

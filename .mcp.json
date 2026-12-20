@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "artcraft-cloud": {
+      "command": "node",
+      "args": ["tools/artcraft-mcp/server.js"]
+    }
+  }
+}

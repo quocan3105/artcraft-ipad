@@ -1,0 +1,9 @@
+# Cloned independent fork repos (auto-synced by .devcontainer/post-create.sh & scripts/sync-forks.sh)
+forks/
+_site/
+dl/
+target/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

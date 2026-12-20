@@ -1,0 +1,58 @@
+{
+  "name": "Craft Studio Cloud Workspace (4 Apps + MCP + Claude Code)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {
+      "version": "1.100.0",
+      "profile": "default",
+      "targets": "wasm32-unknown-unknown"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "latest"
+    }
+  },
+  "remoteEnv": {
+    "ARTCRAFT_ROOT": "${containerWorkspaceFolder}",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "forwardPorts": [4789, 8080],
+  "portsAttributes": {
+    "4789": {
+      "label": "ArtCraft MCP Gateway & AI Prompt",
+      "onAutoForward": "notify",
+      "protocol": "http"
+    },
+    "8080": {
+      "label": "Local Web Preview",
+      "onAutoForward": "silent",
+      "protocol": "http"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+        "github.vscode-github-actions",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "files.exclude": {
+          "**/target": true,
+          "**/_site": true
+        },
+        "rust-analyzer.checkOnSave": false
+      }
+    }
+  }
+}

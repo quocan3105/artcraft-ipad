@@ -1,0 +1,16 @@
+{
+  "folders": [
+    { "name": "Hub & Cloud Workspace", "path": "." },
+    { "name": "PhotoCraft (ipad-2020)", "path": "forks/photocraft" },
+    { "name": "VectorCraft (ipad-2020)", "path": "forks/vectorcraft" },
+    { "name": "LightCraft (ipad-2020)", "path": "forks/lightcraft" },
+    { "name": "CADCraft (ipad-2020)", "path": "forks/cadcraft" }
+  ],
+  "settings": {
+    "rust-analyzer.checkOnSave": false,
+    "files.exclude": {
+      "**/target": true,
+      "**/_site": true
+    }
+  }
+}

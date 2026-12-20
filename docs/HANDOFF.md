@@ -1,0 +1,112 @@
+# HANDOFF — Craft Studio Tablet (Galaxy Tab S8 S Pen + iPad Pro 2020)
+
+> Cập nhật: **2026-12-19 16:58 (+07:00)**  
+> **Trạng thái an toàn tắt máy:** Toàn bộ 3 repo local (`artcraft-ipad`, `forks/photocraft`, `forks/vectorcraft`) đều **sạch 100%** (`git status` trống), đã commit & push đầy đủ lên GitHub, **không còn tiến trình nền nào trên máy Windows**. Mọi bản build và auto-deploy (mỗi 15 phút) đang chạy hoàn toàn tự động trên GitHub Actions.
+
+---
+
+## 1. Hồ sơ thiết bị & Chiến lược chung
+
+- **Codebase hợp nhất** cho cả **Samsung Galaxy Tab S8 (Snapdragon 8 Gen 1 · Adreno 730 · 120 Hz · S Pen Hover & nút hông · Book Cover Keyboard / DeX)** và **iPad Pro 2020 (A12Z · 6 GB RAM · iPadOS 27 · Apple Pencil 2 · Magic Keyboard)**.
+- **Giao diện:** Giữ nguyên bố cục desktop kiểu Illustrator / Photoshop trên cả Tablet & DeX (`touch_workspace = false` trừ khi `?touch-ui`).
+- **Ràng buộc tài nguyên:** KHÔNG chạy `cargo`, `rustc`, `trunk`, `docker` trên máy Windows; 100% build/test chạy trên GitHub Actions (đều có 16 GiB swap + Cargo cache).
+
+---
+
+## 2. Trạng thái Live & Cloud Builds (16:58 ngày 19/12/2026)
+
+- **Trang Hub đang LIVE:** https://quocan3105.github.io/artcraft-ipad/
+  - Đã deploy xong bản Hub mới ([#50473152489](https://github.com/quocan3105/artcraft-ipad/actions/runs/50473152489), commit `367fabe`):
+    - **Service Worker v3 (`Stale-While-Revalidate`)** trong `site/sw.js` → mở app lần sau tức thì (<10 ms) & dùng offline hoàn toàn.
+    - Nút **Tải sẵn offline (Pre-warm)** trên Hub tải trước cả VectorCraft & PhotoCraft vào cache.
+    - **Ô kiểm tra S Pen / Apple Pencil trực tiếp (Probe)** đo `pointerType`, `pressure`, `tiltX/Y`, `button`, `buttons`, Hover.
+    - Bảng theo dõi trạng thái GitHub Actions live + lịch auto-deploy **mỗi 15 phút** (`*/15 * * * *`, tự bỏ qua sau ~5s nếu chưa có release mới).
+
+| Repo | Nhánh | Commit | Workflow Run đang chạy | Điểm mới trong đợt build này |
+|---|---|---|---|---|
+| [quocan3105/photocraft](https://github.com/quocan3105/photocraft/tree/ipad-2020) | `ipad-2020` | `26273ca` | [#50473324677](https://github.com/quocan3105/photocraft/actions/runs/50473324677) (`in_progress`) | **WASM `+simd128,+bulk-memory`**, `opt-level=2` + `wasm-opt -O2`, **Single-WASM Native Code Cache** (<1s launch), **Viewport Lock** (`viewport_lock.rs`: Khóa Góc theo độ / Khóa Zoom / Khóa Khung), **S Pen Hover + `?spen=eraser`**, chặn `contextmenu`, chống vuốt Back Android, Keyboard Lock fullscreen (`Ctrl+T/W/N/R`), trần RAM theo thiết bị (iPad 2200 MiB, Android 2600–3000 MiB), `?perf` HUD. |
+| [quocan3105/vectorcraft](https://github.com/quocan3105/vectorcraft/tree/ipad-2020) | `ipad-2020` | `ac1fd07` | [#50473465113](https://github.com/quocan3105/vectorcraft/actions/runs/50473465113) (`pending`/`running`) | **Instant non-blocking boot** (đẩy `load_startup_fonts` ra nền), **WASM `+simd128,+bulk-memory` + `wasm-opt -O2`**, **Viewport Lock** (`viewport_lock.rs`: Khóa Góc theo độ / Khóa Zoom / Khóa Khung), **S Pen `?spen=eraser`**, chặn `contextmenu`, Keyboard Lock fullscreen, `HighPerformance` GPU, sửa `-R` cho job `publish` + 16 GiB swap. |
+
+---
+
+## 3. Lệnh kiểm tra nhanh khi mở lại máy
+
+```powershell
+# 1. Xem kết quả 2 build cloud
+gh run list -R quocan3105/photocraft -L 3
+gh run list -R quocan3105/vectorcraft -L 3
+gh run list -R quocan3105/artcraft-ipad -L 3
+
+# 2. Nếu build nào lỗi, xem log bước fail
+gh run view 50473324677 -R quocan3105/photocraft --log-failed
+gh run view 50473465113 -R quocan3105/vectorcraft --log-failed
+
+# 3. Kiểm tra phiên bản đang live trên Pages
+(Invoke-WebRequest "https://quocan3105.github.io/artcraft-ipad/versions.txt" -UseBasicParsing).Content
+
+# 4. Nếu release mới đã có nhưng chưa tới chu kỳ 15 phút, kích hoạt deploy ngay
+gh workflow run deploy.yml -R quocan3105/artcraft-ipad
+```
+
+---
+
+## 4. Việc tiếp theo (vòng sau)
+
+1. Mở https://quocan3105.github.io/artcraft-ipad/ trên **Galaxy Tab S8** (và/hoặc iPad Pro 2020):
+   - Chạm/Hover S Pen + bấm nút hông trong ô **Kiểm tra S Pen** để xác nhận mã `button`/`buttons` thực tế.
+   - Bấm **Tải sẵn offline (Pre-warm)** để cache cả 2 app trước khi dùng offline.
+   - Test **Khóa góc** (`0°`, nhập số độ bất kỳ, `Góc hiện tại`), **Khóa Zoom**, **Khóa Khung** ở thanh nổi góc dưới trái của cả 2 app.
+   - Test **`PhotoCraft (Perf HUD)`** để kiểm tra bước nhảy FPS sau khi bật `+simd128` + `-O2` + Single-WASM Code Cache.
+2. Triển khai tiếp Giai đoạn 4 & 5B còn lại trong kế hoạch (`ke_hoach_tab_s8_spen.md` và `DESIGN_PHOTOCRAFT_AUTOSAVE.md`):
+   - **PhotoCraft `Services::pen_barrel`** (`BarrelRightClick` cho Alt+nút hông kéo đổi cỡ cọ trên S Pen) và cơ chế `pen_seen` tách bút/ngón tay.
+   - **Web Share API** (`navigator.share({ files })` fallback `<a download>`) cho PhotoCraft & VectorCraft.
+   - **IndexedDB Autosave** cho PhotoCraft theo [DESIGN_PHOTOCRAFT_AUTOSAVE.md](file:///c:/ARTCRAFT/DESIGN_PHOTOCRAFT_AUTOSAVE.md).
+   - **Pre-warm GPU compositor** sau frame đầu (PhotoCraft) + quản lý `?dpr=1.5` chống nóng 120 Hz.
+
+
+---
+
+## Cập nhật LightCraft (2026-12-20)
+- **Fork & nhánh:** `quocan3105/lightcraft` (`ipad-2020`, `c:\ARTCRAFT\forks\lightcraft`, commit `a3645dd`).
+- **Tối ưu web tablet:**
+  - `.cargo/config.toml`: bật WASM `+simd128,+bulk-memory,+nontrapping-fptoint,+sign-ext` cho Web Workers RAW/develop và toàn bộ pipeline.
+  - `Cargo.toml` (`[profile.web.package]`): nâng `egui`, `epaint`, `eframe`, `egui_glow`, `lightcraft-ui-egui`, `lightcraft-engine`, `lightcraft-film`, `lightcraft-denoise-core`, `lightcraft-inpaint`, `lightcraft-merge`, `lightcraft-catalog` lên `opt-level = 2` (giữ các crate per-pixel/RAW/codec ở `opt-level = 3`).
+  - `xtask/src/web.rs`: bổ sung `--enable-simd` cho `wasm-opt -O2`.
+  - `apps/lightcraft-web/index.html`: meta PWA + safe-area + `touch-action: none` + `overscroll-behavior: none`; chỉ tải font tiếng Trung ~16 MB (`lightcraft_zh_hans.otf`) khi trình duyệt ưu tiên `zh` hoặc có `?cjk`, giảm >50% dung lượng mở app lần đầu.
+  - `apps/lightcraft-web/src/viewport_lock.rs` & `tablet.rs`: thanh nổi `🔒 Zoom` / `🔒 Khung` (`?lock-zoom`, `?lock-view`), `?scale=0.75..1.75`, `?perf` HUD, `animation_time = 0.14`, số Web Workers & preview cache tự điều chỉnh theo RAM (2 worker trên iPad 6 GB tránh Jetsam, 3 trên Tab S8), chặn `contextmenu`, palm rejection khi dùng S Pen/Apple Pencil, chặn vuốt Back cạnh trái Android, Fullscreen Keyboard Lock (`navigator.keyboard.lock`) và bảo vệ phím tắt `Cmd/Ctrl`.
+  - `.github/workflows/ipad-web.yml`: chạy song song `test-web` + `build-web` (16 GiB swap + `binaryen` `wasm-opt -O2`) → phát hành release `ipad-latest` (`lightcraft-web-ipad.zip`).
+  - Lượt build cloud đầu tiên: `https://github.com/quocan3105/lightcraft/actions/runs/50521931612`.
+- **Hub & MCP:**
+  - `quocan3105/artcraft-ipad` (`main`, `776233d`): thêm thẻ LightCraft (`/light/`), icon `lightcraft-256.png`, Service Worker `v4` (SWR cho file không hash của LightCraft + prewarm cả 3 app), `deploy.yml` có fallback tự lấy bản stable upstream `v0.23.0` trong lúc chờ `ipad-latest`.
+  - `c:\ARTCRAFT\tools\artcraft-mcp\server.js` (`v1.1.0`): bổ sung `lightcraft` vào `artcraft_status`, `artcraft_build_logs`, `artcraft_trigger`.
+
+
+---
+
+## Cập nhật MCP HTTP/LAN Gateway, Thiết kế lại Hub & CADCraft (2026-12-20)
+- **ArtCraft MCP HTTP/LAN Gateway (`v1.2.0`, `C:\ARTCRAFT\tools\artcraft-mcp\`):**
+  - `server.js` (cập nhật qua OpenCode worker): thêm `cadcraft` (đủ 4 app + Hub), export `handleJsonRpc` & `callTool`, giữ nguyên 100% stdio MCP.
+  - `gateway.js` + `dashboard.html`: cổng HTTP Streamable MCP (`POST /mcp`) + SSE (`GET /sse` + `POST /messages`) + Dashboard Web Dark Studio (`GET /`, mặc định cổng `4789`), tự dò IP LAN (`192.168.1.143`, v.v.), có tùy chọn xác thực Bearer/`?token=`, **Ô Prompt copy-paste cho AI Agent** với 4 preset + ô nhập thêm yêu cầu, tab JSON cấu hình 1 chạm (Antigravity, Cursor, OpenCode, Stdio), và panel trạng thái live `/api/status`.
+  - Launcher 1 chạm: `start-gateway.cmd` (Local `127.0.0.1:4789`) và `start-gateway-lan.cmd` (Local + LAN `0.0.0.0:4789`).
+- **Hub Craft Studio Tablet thiết kế lại (`quocan3105/artcraft-ipad`, `main`, commit `7be1b40`):**
+  - `site/index.html`: giao diện Dark Creative Studio chuyên nghiệp, siêu nhẹ (pure CSS + vanilla JS, 0 blur/animation nền nặng), lưới 2×2 cho **VectorCraft · PhotoCraft · LightCraft · CADCraft** (mỗi card tích hợp preset nhanh gọn), thanh 4 tab phía dưới (**MCP & AI Prompt**, **Cloud Build 4 Apps**, **Kiểm tra S Pen / Pencil**, **Phần cứng & Mẹo**).
+  - `site/sw.js` (`v5`): pre-warm offline cả 4 app (`VC/PC/LC/CAD`).
+  - `.github/workflows/deploy.yml`: tích hợp CADCraft (`/cad/`) với fallback `v0.22.1` tự động nâng cấp lên `ipad-latest` khi build cloud xong.
+- **CADCraft (`quocan3105/cadcraft`, `ipad-2020`, `c:\ARTCRAFT\forks\cadcraft`, commit `0c44297`):**
+  - Bật WASM `+simd128,+bulk-memory,+nontrapping-fptoint,+sign-ext`, `data-wasm-opt="2"`, `PowerPreference::HighPerformance`, `?scale=`, `?perf` HUD, `animation_time = 0.14`, Viewport Lock (`🔒 Góc twist / Zoom / Khung`), palm rejection & phím tắt tablet.
+  - Cloud build đầu tiên: `https://github.com/quocan3105/cadcraft/actions/runs/50524763141`.
+- **LightCraft rebuild (`quocan3105/lightcraft`, `ipad-2020`, commit `c78c229`):**
+  - Sửa lỗi `raw.modifiers` trên egui 0.37; lượt rebuild với cache nóng: `https://github.com/quocan3105/lightcraft/actions/runs/50524490689`.
+
+
+---
+
+## Cập nhật LightCraft Slider Fix & GitHub Cloud Workspace (2026-12-20)
+- **LightCraft (`quocan3105/lightcraft`, `ipad-2020`, `4aa6e26`, build `#50528305775` XANH):**
+  - Sửa kéo thanh thông số (slider) bằng ngón tay / Apple Pencil / S Pen (`crates/ui-egui/src/widgets/slider.rs` `row_engaged`, `apps/lightcraft-web/src/tablet.rs` `RightPanelTouchFilter`).
+  - Bỏ sạch ảnh mẫu khi mở LightCraft (`seed_demo = false`) + tự dọn ảnh mẫu cũ (`crates/engine/src/demo.rs` `demo::purge`) không đụng ảnh người dùng import.
+  - Giới hạn preview khung xem `1600px` trên tablet (`?hd` để tắt) + hoãn `save()` lúc đang kéo slider.
+- **GitHub Cloud Workspace không cần laptop (`quocan3105/artcraft-ipad`, `main`):**
+  - Mở ngay trên Tab S8 / iPad / mọi trình duyệt: `https://codespaces.new/quocan3105/artcraft-ipad`
+  - `.devcontainer/devcontainer.json` + `post-create.sh`: cài sẵn Rust `1.100.0` + `wasm32`, `trunk`, `wasm-bindgen-cli`, `binaryen`, Node 22, `gh`, **Claude Code CLI** (`claude`), tự clone cả 4 fork `ipad-2020` vào `forks/`, mở sẵn cổng `4789` (MCP Gateway HTTPS).
+  - `artcraft.code-workspace`, `CLAUDE.md`, `AGENTS.md`, `.mcp.json`, `.vscode/mcp.json`, `tools/artcraft-mcp/` (`v1.3.0` đa nền tảng Windows + Linux Codespaces HTTPS), `scripts/{sync-forks.sh, cloud.sh, start-mcp.sh}`, `docs/{HANDOFF.md, DESIGN_PHOTOCRAFT_AUTOSAVE.md, CLOUD_WORKSPACE_GUIDE.md, plans/*}`.

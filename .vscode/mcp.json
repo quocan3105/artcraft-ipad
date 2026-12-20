@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "artcraft-cloud": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/tools/artcraft-mcp/server.js"]
+    }
+  }
+}
