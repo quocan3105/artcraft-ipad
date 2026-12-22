@@ -1,0 +1,6 @@
+[target.aarch64-linux-android]
+# Snapdragon 8 Gen 1 (ARMv8.2+/ARMv9: Cortex-X2 + A710 + A510) SIMD NEON + FP16 + DotProd
+rustflags = [
+    "-C", "target-feature=+neon,+fp16,+dotprod",
+    "-C", "link-arg=-Wl,-z,max-page-size=16384",
+]
