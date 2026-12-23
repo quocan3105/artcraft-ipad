@@ -274,14 +274,31 @@
 
     <section class="panel">
       <div class="tabs" id="tabBar">
-        <button class="tab-btn active" type="button" data-tab="mcp">MCP &amp; AI Prompt</button>
-        <button class="tab-btn" type="button" data-tab="builds">Cloud Build (4 Apps)</button>
+        <button class="tab-btn active" type="button" data-tab="apk">APK Native Tab S8 (4 Apps)</button>
+        <button class="tab-btn" type="button" data-tab="mcp">MCP &amp; AI Prompt</button>
+        <button class="tab-btn" type="button" data-tab="builds">Cloud Build (Web &amp; APK)</button>
         <button class="tab-btn" type="button" data-tab="pen">Kiểm tra S Pen / Pencil</button>
         <button class="tab-btn" type="button" data-tab="diag">Phần cứng &amp; Mẹo</button>
       </div>
 
+      <!-- Tab 0: Native ARM64 APKs for Galaxy Tab S8 -->
+      <div class="tab-body active" id="tab-apk">
+        <div class="tips">
+          <b>4 ứng dụng Android Native ARM64 tối ưu riêng cho Galaxy Tab S8</b> (Snapdragon 8 Gen 1 NEON/FP16/DOTPROD/LSE · Vulkan 1.3 Adreno 730 · 120 Hz · S Pen · Samsung DeX · mở file trực tiếp qua Android SAF &amp; My Files):
+        </div>
+        <div class="row">
+          <a class="btn primary" href="https://github.com/quocan3105/lightcraft/releases/download/android-tab-s8-latest/LightCraft-TabS8-arm64.apk" target="_blank" rel="noopener">Tải LightCraft APK ↓</a>
+          <a class="btn primary" href="https://github.com/quocan3105/cadcraft/releases/download/android-tab-s8-latest/CADCraft-TabS8-arm64.apk" target="_blank" rel="noopener">Tải CADCraft APK ↓</a>
+          <a class="btn primary" href="https://github.com/quocan3105/photocraft/releases/download/android-tab-s8-latest/PhotoCraft-TabS8-arm64.apk" target="_blank" rel="noopener">Tải PhotoCraft APK ↓</a>
+          <a class="btn primary" href="https://github.com/quocan3105/vectorcraft/releases/download/android-tab-s8-latest/VectorCraft-TabS8-arm64.apk" target="_blank" rel="noopener">Tải VectorCraft APK ↓</a>
+        </div>
+        <div class="tips">
+          Nếu link tải báo 404 tức là bản APK của app đó đang build trên GitHub Actions — xem tiến độ trực tiếp ở tab <b>Cloud Build (Web &amp; APK)</b>. Bản Web ở 4 thẻ phía trên vẫn hoạt động độc lập song song.
+        </div>
+      </div>
+
       <!-- Tab 1: MCP & AI Agent Prompt Box -->
-      <div class="tab-body active" id="tab-mcp">
+      <div class="tab-body" id="tab-mcp">
         <div class="row">
           <input id="mcpAddr" class="input" type="text" value="http://127.0.0.1:4789/mcp" aria-label="Địa chỉ cổng MCP">
           <button id="mcpLocalBtn" class="btn" type="button">Localhost</button>
@@ -474,11 +491,15 @@
       async function loadBuilds() {
         const rowsEl = $('buildRows');
         const targets = [
-          { name: 'VectorCraft (tablet)', repo: 'quocan3105/vectorcraft', wf: 'ipad-web.yml' },
-          { name: 'PhotoCraft  (tablet)', repo: 'quocan3105/photocraft', wf: 'ipad-web.yml' },
-          { name: 'LightCraft  (tablet)', repo: 'quocan3105/lightcraft', wf: 'ipad-web.yml' },
-          { name: 'CADCraft    (tablet)', repo: 'quocan3105/cadcraft', wf: 'ipad-web.yml' },
-          { name: 'Pages Hub   (deploy)', repo: 'quocan3105/artcraft-ipad', wf: 'deploy.yml' },
+          { name: 'VectorCraft Web', repo: 'quocan3105/vectorcraft', wf: 'ipad-web.yml' },
+          { name: 'PhotoCraft  Web', repo: 'quocan3105/photocraft', wf: 'ipad-web.yml' },
+          { name: 'LightCraft  Web', repo: 'quocan3105/lightcraft', wf: 'ipad-web.yml' },
+          { name: 'CADCraft    Web', repo: 'quocan3105/cadcraft', wf: 'ipad-web.yml' },
+          { name: 'LightCraft  APK', repo: 'quocan3105/lightcraft', wf: 'android-apk.yml' },
+          { name: 'CADCraft    APK', repo: 'quocan3105/cadcraft', wf: 'android-apk.yml' },
+          { name: 'PhotoCraft  APK', repo: 'quocan3105/photocraft', wf: 'android-apk.yml' },
+          { name: 'VectorCraft APK', repo: 'quocan3105/vectorcraft', wf: 'android-apk.yml' },
+          { name: 'Pages Hub   Web', repo: 'quocan3105/artcraft-ipad', wf: 'deploy.yml' },
         ];
         rowsEl.textContent = 'Đang kiểm tra GitHub Actions…';
         const lines = await Promise.all(targets.map(async (t) => {
