@@ -110,3 +110,23 @@ gh workflow run deploy.yml -R quocan3105/artcraft-ipad
   - Mở ngay trên Tab S8 / iPad / mọi trình duyệt: `https://codespaces.new/quocan3105/artcraft-ipad`
   - `.devcontainer/devcontainer.json` + `post-create.sh`: cài sẵn Rust `1.100.0` + `wasm32`, `trunk`, `wasm-bindgen-cli`, `binaryen`, Node 22, `gh`, **Claude Code CLI** (`claude`), tự clone cả 4 fork `ipad-2020` vào `forks/`, mở sẵn cổng `4789` (MCP Gateway HTTPS).
   - `artcraft.code-workspace`, `CLAUDE.md`, `AGENTS.md`, `.mcp.json`, `.vscode/mcp.json`, `tools/artcraft-mcp/` (`v1.3.0` đa nền tảng Windows + Linux Codespaces HTTPS), `scripts/{sync-forks.sh, cloud.sh, start-mcp.sh}`, `docs/{HANDOFF.md, DESIGN_PHOTOCRAFT_AUTOSAVE.md, CLOUD_WORKSPACE_GUIDE.md, plans/*}`.
+
+
+---
+
+## Cập nhật Native ARM64 Android APKs cho Galaxy Tab S8 (2026-12-23)
+- **Chia việc zero-conflict:**
+  - **Antigravity:** `quocan3105/lightcraft` (`android-tab-s8`), `quocan3105/cadcraft` (`android-tab-s8`), `quocan3105/artcraft-ipad` (`main`).
+  - **Claude Code:** `quocan3105/photocraft` (`android-tab-s8`), `quocan3105/vectorcraft` (`android-tab-s8`).
+  - Cả 4 bản Web trên nhánh `ipad-2020` được giữ nguyên vẹn và hoạt động độc lập.
+- **2 APK Native ARM64 do Antigravity phụ trách đã build XANH 100% trên GitHub Actions & phát hành lên GitHub Release `android-tab-s8-latest`:**
+  1. **LightCraft Native ARM64 (`quocan3105/lightcraft`, `android-tab-s8`, commit `21bb6a1`, run `#51296014588` XANH):**
+     - Asset: `LightCraft-TabS8-arm64.apk` (~142,6 MB / `149,557,054` bytes)
+     - Direct URL: `https://github.com/quocan3105/lightcraft/releases/download/android-tab-s8-latest/LightCraft-TabS8-arm64.apk`
+     - Tối ưu Snapdragon 8 Gen 1 (`+neon,+fp16,+dotprod,+lse,+rcpc`, `opt-level=3`, thin LTO), Adreno 730 Vulkan/GL, 120 Hz `preferredDisplayModeId`, Samsung DeX, `GameActivity 4.4.0`, SAF picker + `Inbox/`, kéo slider mượt bằng tay/S Pen, bỏ ảnh mẫu khởi động, `ViewportLock` & thanh công cụ gọn cho tablet.
+  2. **CADCraft Native ARM64 (`quocan3105/cadcraft`, `android-tab-s8`, commit `6020c20`, run `#51293788087` XANH):**
+     - Asset: `CADCraft-TabS8-arm64.apk` (~105,9 MB / `111,030,880` bytes)
+     - Direct URL: `https://github.com/quocan3105/cadcraft/releases/download/android-tab-s8-latest/CADCraft-TabS8-arm64.apk`
+     - Tối ưu Snapdragon 8 Gen 1 (`+neon,+fp16,+dotprod,+lse,+rcpc`, `opt-level=3`, thin LTO), Adreno 730 Vulkan/GL, 120 Hz, Samsung DeX, `GameActivity 4.4.0`, SAF picker + `Inbox/`, `ViewportLock` (khóa góc theo độ / khóa zoom / khóa khung).
+- **Hub (`quocan3105/artcraft-ipad`, `main`, commit `44dd269`):** Đã tích hợp tab **APK Native Tab S8 (4 Apps)** dẫn thẳng tới link tải `android-tab-s8-latest` của cả 4 app.
+- **Trạng thái Claude Code (read-only lúc 2026-12-23T09:40Z):** `quocan3105/photocraft` đã chạy workflow `Android Tab S8 APK Build` (`#51292599782`, `in_progress`); `quocan3105/vectorcraft` chưa có run `android-tab-s8`.
