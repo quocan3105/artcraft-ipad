@@ -130,3 +130,15 @@ gh workflow run deploy.yml -R quocan3105/artcraft-ipad
      - Tối ưu Snapdragon 8 Gen 1 (`+neon,+fp16,+dotprod,+lse,+rcpc`, `opt-level=3`, thin LTO), Adreno 730 Vulkan/GL, 120 Hz, Samsung DeX, `GameActivity 4.4.0`, SAF picker + `Inbox/`, `ViewportLock` (khóa góc theo độ / khóa zoom / khóa khung).
 - **Hub (`quocan3105/artcraft-ipad`, `main`, commit `44dd269`):** Đã tích hợp tab **APK Native Tab S8 (4 Apps)** dẫn thẳng tới link tải `android-tab-s8-latest` của cả 4 app.
 - **Trạng thái Claude Code (read-only lúc 2026-12-23T09:40Z):** `quocan3105/photocraft` đã chạy workflow `Android Tab S8 APK Build` (`#51292599782`, `in_progress`); `quocan3105/vectorcraft` chưa có run `android-tab-s8`.
+
+
+---
+
+## Cập nhật Stress-Test & Tối ưu Triệt để trên Galaxy Tab S8 Thực Tế (2026-12-24)
+- **Thiết bị kiểm chứng live qua ADB (`R52W40BNMSH`):** Samsung Galaxy Tab S8 (`SM-X700`, Android 16 / SDK 36, Snapdragon 8 Gen 1, Adreno 730, 120 Hz, `7.12 GiB` MemTotal).
+- **CADCraft Native v2 (`quocan3105/cadcraft`, `android-tab-s8`, commit `e5bc8fb`, build `#51499950811` XANH, `versionCode = 2`):**
+  - Kiểm chứng thực tế bản vẽ **20,000 thực thể DXF (`stress_20k.dxf`)**: `GL mtrack` **216 MB → 51.6 MB (-76%)**, `Graphics` **344.6 MB → 180.2 MB (-48%)**, `TOTAL PSS` **454.4 MB → 301.0 MB (-34%)**, GPU 99th = `5 ms`, sửa lỗi `data_dir` & bật hardware stencil (`Stencil8`).
+- **LightCraft Native v6 (`quocan3105/lightcraft`, `android-tab-s8`, commit `c1d798f`, build `#51543543910` XANH, `versionCode = 6`):**
+  - Sửa tận gốc `RwLock` self-deadlock trong `crates/ui-egui/src/widgets/slider.rs` (`ui.input` lồng trong `ctx.data_mut`) khiến app đơ cứng ngay khi chọn ảnh đầu tiên.
+  - Mặc định **Zero-Copy Window Vulkan GPU** (1 Vulkan device duy nhất trên Adreno 730), `with_fs()` native decoders, ngân sách RAM `384 MiB`, `2` worker threads, trần VRAM thumbnail `96` ảnh, `preview_limit = 1600px`, tắt background prep churn toàn thư viện (`ahead = 1`), tự trim GPU pool về `16 MiB` + Scudo `mallopt(M_PURGE_ALL, 0)` mỗi 6 giây rảnh & `onTrimMemory`, thanh batch 1 chạm (`Import · All · Auto · Copy · Paste · Prev · AutoSync · Lock Zoom · Lock Frame · UI-/+ · FPS`).
+  - **Kết quả stress-test 30 ảnh 12MP (75.7 MB):** Idle `GL mtrack = 36.3 MB` (**-84%**), `TOTAL PSS = 292.8 MB` (**-38%**); mở đủ 30 ảnh + Detail + Filmstrip + kéo thanh trượt mượt (`GL mtrack = 297 MB`, `TOTAL PSS = 742 MB`, giảm `-373 MB` so với v5 2-device Vulkan), thoát mở lại 30 ảnh trong `2.1s`, `0` đơ/crash.
