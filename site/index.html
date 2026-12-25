@@ -484,7 +484,7 @@
       row('Nền tảng', isAndroid ? 'Android' : isIpad ? `iPadOS (${isStandalone ? 'PWA' : 'Safari'})` : navigator.platform, 'ok');
       row('Cảm ứng', navigator.maxTouchPoints + ' điểm', navigator.maxTouchPoints > 1 ? 'ok' : 'warn');
       row('HTTPS', isSecureContext ? 'có' : 'không', isSecureContext ? 'ok' : 'bad');
-      row('Web Share API', ('share' in navigator && 'canShare' in navigator) ? 'có (xuất thẳng Photos/Files)' : 'không (<a download>)', ('share' in navigator) ? 'ok' : 'warn');
+      row('Web Share API', ('share' in navigator && 'canShare' in navigator) ? 'có (xuất thẳng Photos/Files)' : 'không (tải file trực tiếp)', ('share' in navigator) ? 'ok' : 'warn');
       row('Keyboard Lock', ('keyboard' in navigator && 'lock' in navigator.keyboard) ? 'có (Chrome fullscreen)' : 'không (Safari)', ('keyboard' in navigator && 'lock' in navigator.keyboard) ? 'ok' : 'warn');
       let gpu = 'không có → WebGL2', gcls = 'warn';
       if ('gpu' in navigator) {
