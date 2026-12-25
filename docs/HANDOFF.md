@@ -149,3 +149,19 @@ gh workflow run deploy.yml -R quocan3105/artcraft-ipad
 - **PhotoCraft Native Android (`quocan3105/photocraft`, `android-tab-s8`, commit `d806873`, build `#51575378295` XANH, `versionCode = 7`, `211.9 MB`):**
   - Tối ưu nhiệt độ, hiệu năng & thao tác S Pen: tự điều chỉnh tần số quét **120 Hz ↔ 60 Hz** theo `PowerManager.OnThermalStatusChangedListener`, tự nhả nhân Cortex-X2 nóng nhất khi máy ấm (`cores [4, 5, 6]`), giới hạn Rayon `4` luồng, `wgpu::MemoryHints::MemoryUsage`, trần RAM `35%` trên tablet ≤8 GB, `onTrimMemory` autosave, giảm poll rảnh `120 → 500 ms`, Palm Rejection cả khi hover + 250 ms sau khi nhấc S Pen, lọc rung hover `< 0.6 px`, chặn `Event::Zoom` khi khóa khung, nút nhanh **`Undo` / `Redo`** + HUD `RAM & Nhiệt độ`.
   - Kiểm chứng live qua ADB trên Tab S8: `Adreno 730 (Vulkan)`, `4 worker threads`, idle `GL mtrack = 65.6 MB` (`TOTAL PSS = 395.7 MB`), vẽ cọ trực tiếp trên ảnh 12MP ở `71 FPS` (`UI 9.3 ms`, `tải 0.0 ms`, `159M` heap, `Mát`, GPU 99th = `2 ms`), `Undo` (`vẽ 4.9 ms`) & `Redo` (`vẽ 5.1 ms`) chuẩn xác 100%.
+
+
+---
+
+## Cập nhật Tối ưu Toàn diện Web App cho iPad Pro 2020 & Unified Cloud Build (2026-12-25)
+
+> Chi tiết đầy đủ xem tại [`docs/NOTES_IPAD_PRO_2020_WEB_2026-12-25.md`](./NOTES_IPAD_PRO_2020_WEB_2026-12-25.md).
+
+- **Tổng dung lượng 4 WASM live trên GitHub Pages:** giảm từ **`527.3 MiB → 329.6 MiB` raw (-37.5%, tiết kiệm 197.7 MiB)** và **`185.9 → 137.6 MiB` gzip (-26.0%)**; **0 lỗi console, 0 lỗi HTTP 404, 0 che khuất UI** trên cả 5 trang khi kiểm chứng ở `1194×834`.
+- **Chi tiết 4 fork (nhánh `ipad-2020`) & Hub (`main`):**
+  1. **PhotoCraft (`quocan3105/photocraft@ipad-2020`, `bf95f5b72`, run `#51702819664` XANH — 39/39 unit tests PASS):** `139.0 → 103.6 MiB` raw (`39.5 MiB` zip), Binaryen `version_133` + `wasm-opt -Os` SIMD128, 240 Hz `getCoalescedEvents`, chạm 2/3 ngón Undo/Redo, IndexedDB autosave & crash recovery (`indexed_autosave.rs`, `first_dirty_ms`), Web Share API, `?dpr=`, `MemoryUsage`, sửa 404 `fonts/manifest.txt` & gọn Perf HUD không chạm thanh Lock.
+  2. **VectorCraft (`quocan3105/vectorcraft@ipad-2020`, `1c4429ded9`, run `#51697532384` XANH):** **`265.4 → 133.2 MiB` raw (-49.8%, -132.2 MiB!)**, boot `27.5s → 6.5s` (>4.2×), `[profile.wasm-release]` giữ `vello_cpu`/`render`/`brush`/`effects`/`linesweeper` ở `-O3`, backport `readout_interval` (0.12s) + `GeometryShown` từ `android-tab-s8`, `MemoryUsage`, `?dpr=`, `?perf` HUD, guard hạn mức 5 MiB `localStorage`, Web Share API.
+  3. **LightCraft (`quocan3105/lightcraft@ipad-2020`, `7ebc679ec`, run `#51698810967` XANH):** `61.8 → 53.4 MiB` raw, zip **`100.7 → 35.3 MiB` (-64.9%)**, backport toàn bộ fix từ `android-tab-s8` (sửa slider `RwLock` deadlock, bỏ `MemoView` cảm ứng, `TOUCH_SAFE_SCROLL` + cuộn quán tính, vuốt Loupe, trần 96 thumb GPU, tắt `background_prep` churn), flush OPFS/IDB khi ẩn tab, Web Share API, `?dpr=`, `wasm-opt -Os`.
+  4. **CADCraft (`quocan3105/cadcraft@ipad-2020`, `156b64c2`, run `#51702823226` XANH):** `61.1 → 39.4 MiB` raw (-35.6%, `18.1 MiB` zip), `[profile.wasm-release]` + Binaryen `version_133` + `wasm-opt -Os` SIMD128, `MemoryUsage`, `?dpr=`, Web Share API, sửa palm rejection không chặn stylus & keyboard guard, đưa thanh Lock (`RIGHT_TOP -10, 31`) và Perf HUD (`RIGHT_TOP -10, 59`) vào vùng trống menu/tab — 0% che khuất.
+  5. **Hub PWA & Unified CI (`quocan3105/artcraft-ipad@main`, `15a87e3`, deploy `#51704931836` XANH):** SW `v6`, `/favicon.ico` (hết 404), tab **iPad Pro 2020 Studio** (`navigator.storage.persist()`, quota live, preset `iPad 120Hz Mát` `?dpr=1.5`), Stylus Probe 240 Hz, và workflow thống nhất `.github/workflows/ipad-web-build.yml` build song song 4 fork lên release `ipad-web-latest` (do GitHub Actions trên 4 repo fork bị HTTP 422) rồi tự gọi `deploy.yml`.
+
