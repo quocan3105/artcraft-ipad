@@ -6,10 +6,16 @@
   "display": "fullscreen",
   "display_override": ["window-controls-overlay", "fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#1e1e1e",
-  "theme_color": "#1e1e1e",
+  "background_color": "#0b0d11",
+  "theme_color": "#0b0d11",
   "icons": [
-    { "src": "icons/photocraft-256.png", "sizes": "256x256", "type": "image/png" },
-    { "src": "icons/photocraft-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icons/photocraft-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" },
+    { "src": "icons/photocraft-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "VectorCraft (iPad 120Hz)", "url": "./vector/?dpr=1.5&lock-angle=0", "icons": [{ "src": "icons/vectorcraft-256.png", "sizes": "256x256" }] },
+    { "name": "PhotoCraft (iPad 120Hz)", "url": "./photo/?dpr=1.5&lock-angle=0", "icons": [{ "src": "icons/photocraft-256.png", "sizes": "256x256" }] },
+    { "name": "LightCraft (iPad 120Hz)", "url": "./light/?dpr=1.5&lock-zoom", "icons": [{ "src": "icons/lightcraft-256.png", "sizes": "256x256" }] },
+    { "name": "CADCraft (iPad 120Hz)", "url": "./cad/?dpr=1.5&lock-angle=0", "icons": [{ "src": "icons/cadcraft-256.png", "sizes": "256x256" }] }
   ]
 }

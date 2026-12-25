@@ -43,10 +43,14 @@ jobs:
           stamp_for() { # fork_repo fork_asset upstream_repo label
             local fork_repo=$1 fork_asset=$2 up_repo=$3 label=$4
             if [[ "${{ inputs.use_upstream_only }}" != "true" ]]; then
-              local ts
-              ts=$(gh release view ipad-latest -R "$fork_repo" --json assets --jq ".assets[] | select(.name==\"$fork_asset\") | .updatedAt" 2>/dev/null || true)
-              if [[ -n "$ts" ]]; then
-                echo "${label}-ipad-2020@${ts}"
+              local ts_hub ts_fork
+              ts_hub=$(gh release view ipad-web-latest -R "${{ github.repository }}" --json assets --jq ".assets[] | select(.name==\"$fork_asset\") | .updatedAt" 2>/dev/null || true)
+              ts_fork=$(gh release view ipad-latest -R "$fork_repo" --json assets --jq ".assets[] | select(.name==\"$fork_asset\") | .updatedAt" 2>/dev/null || true)
+              if [[ -n "$ts_hub" && ( -z "$ts_fork" || ! "$ts_hub" < "$ts_fork" ) ]]; then
+                echo "${label}-ipad-2020@${ts_hub}"
+                return
+              elif [[ -n "$ts_fork" ]]; then
+                echo "${label}-ipad-2020@${ts_fork}"
                 return
               fi
             fi
@@ -80,9 +84,24 @@ jobs:
           fetch_with_fallback() { # fork_repo fork_pattern upstream_repo upstream_pattern dest
             local fork_repo=$1 fork_pat=$2 up_repo=$3 up_pat=$4 dest=$5
             mkdir -p dl/$dest _site/$dest
-            if [[ "${{ inputs.use_upstream_only }}" != "true" ]] && gh release download ipad-latest -R "$fork_repo" -p "$fork_pat" -D dl/$dest 2>/dev/null; then
-              echo "Fetched $fork_repo ($fork_pat)" >&2
-            else
+            local fetched=0
+            if [[ "${{ inputs.use_upstream_only }}" != "true" ]]; then
+              local ts_hub ts_fork
+              ts_hub=$(gh release view ipad-web-latest -R "${{ github.repository }}" --json assets --jq ".assets[] | select(.name==\"$fork_pat\") | .updatedAt" 2>/dev/null || true)
+              ts_fork=$(gh release view ipad-latest -R "$fork_repo" --json assets --jq ".assets[] | select(.name==\"$fork_pat\") | .updatedAt" 2>/dev/null || true)
+              if [[ -n "$ts_hub" && ( -z "$ts_fork" || ! "$ts_hub" < "$ts_fork" ) ]]; then
+                if gh release download ipad-web-latest -R "${{ github.repository }}" -p "$fork_pat" -D dl/$dest 2>/dev/null; then
+                  echo "Fetched ${{ github.repository }}@ipad-web-latest ($fork_pat @ $ts_hub)" >&2
+                  fetched=1
+                fi
+              elif [[ -n "$ts_fork" ]]; then
+                if gh release download ipad-latest -R "$fork_repo" -p "$fork_pat" -D dl/$dest 2>/dev/null; then
+                  echo "Fetched $fork_repo@ipad-latest ($fork_pat @ $ts_fork)" >&2
+                  fetched=1
+                fi
+              fi
+            fi
+            if [[ "$fetched" != "1" ]]; then
               rm -f dl/$dest/*.zip
               local up_tag
               up_tag=$(gh release list -R "$up_repo" --exclude-pre-releases --exclude-drafts -L 1 --json tagName --jq '.[0].tagName')
@@ -98,6 +117,12 @@ jobs:
           fetch_with_fallback quocan3105/vectorcraft 'vectorcraft-web-ipad.zip' storytold/vectorcraft 'vectorcraft-web-*.zip' vector
           fetch_with_fallback quocan3105/lightcraft 'lightcraft-web-ipad.zip' storytold/lightcraft 'lightcraft-web-*.zip' light
           fetch_with_fallback quocan3105/cadcraft 'cadcraft-web-ipad.zip' storytold/cadcraft 'cadcraft-web-*.zip' cad
+          # GitHub Pages serves dynamic gzip/Brotli and ignores static .gz/.br duplicates: drop them to cut Pages size.
+          find _site -type f \( -name '*.gz' -o -name '*.br' \) -delete
+          mkdir -p _site/photo/fonts
+          if [ ! -f _site/photo/fonts/manifest.txt ]; then
+            printf '# Optional served fonts manifest\n' > _site/photo/fonts/manifest.txt
+          fi
           echo "$DESIRED" > _site/versions.txt
           touch _site/.nojekyll
           cat _site/versions.txt

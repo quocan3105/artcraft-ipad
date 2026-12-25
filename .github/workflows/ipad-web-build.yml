@@ -1,0 +1,523 @@
+# Build tất cả 4 bản web tối ưu iPad Pro 2020 (A12Z, 6 GB RAM, 120 Hz ProMotion, Apple Pencil 2, Magic Keyboard)
+# + Galaxy Tab S8 (S Pen + DeX) trực tiếp từ 4 nhánh fork quocan3105/*@ipad-2020,
+# phát hành lên release `ipad-web-latest` của repo Hub và tự động kích hoạt `deploy.yml`.
+name: iPad Pro 2020 Web Build (All 4 Apps)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ipad-web-build.yml'
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Ứng dụng cần build (all / photocraft / vectorcraft / lightcraft / cadcraft)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - photocraft
+          - vectorcraft
+          - lightcraft
+          - cadcraft
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: ipad-web-build-${{ inputs.app || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  # ───────────────────────────── PhotoCraft ─────────────────────────────
+  test-photocraft:
+    if: ${{ inputs.app == '' || inputs.app == 'all' || inputs.app == 'photocraft' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_PROFILE_TEST_STRIP: symbols
+    steps:
+      - name: Checkout quocan3105/photocraft (ipad-2020)
+        uses: actions/checkout@v4
+        with:
+          repository: quocan3105/photocraft
+          ref: ipad-2020
+
+      - name: Check out craft-i18n
+        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+
+      - name: Cache Cargo test artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ipad-photocraft-test-v2
+          save-if: true
+          cache-on-failure: true
+
+      - name: Run photocraft-web unit tests
+        run: cargo test -p photocraft-web --locked
+
+  build-photocraft:
+    if: ${{ inputs.app == '' || inputs.app == 'all' || inputs.app == 'photocraft' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    outputs:
+      sha: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - name: Free disk space and add 16 GiB swap
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          size=$(( $(df --output=avail -B1G / | tail -n 1 | tr -dc '0-9') - 20 ))
+          if [ "$size" -gt 16 ]; then size=16; fi
+          if [ "$size" -ge 2 ]; then
+            sudo fallocate -l "${size}G" /craft-web-swap
+            sudo chmod 600 /craft-web-swap
+            sudo mkswap /craft-web-swap >/dev/null
+            sudo swapon /craft-web-swap
+            free -h
+          fi
+
+      - id: checkout
+        name: Checkout quocan3105/photocraft (ipad-2020)
+        uses: actions/checkout@v4
+        with:
+          repository: quocan3105/photocraft
+          ref: ipad-2020
+
+      - name: Check out craft-i18n
+        uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo wasm artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ipad-photocraft-wasm-v2
+          save-if: true
+          cache-on-failure: true
+
+      - name: Install trunk
+        uses: storytold/craft-common-actions/actions/install-trunk@main
+        with:
+          trunk-version: "0.21.14"
+
+      - name: Build and package PhotoCraft web bundle
+        env:
+          PHOTOCRAFT_BUILD_SHA: ${{ steps.checkout.outputs.commit }}
+        run: |
+          set -euo pipefail
+          cp apps/photocraft-web/index.html apps/photocraft-web/index.html.orig
+          trap 'mv -f apps/photocraft-web/index.html.orig apps/photocraft-web/index.html' EXIT
+          sed -i 's| data-wasm-opt-params="--converge"||' apps/photocraft-web/index.html
+          (cd apps/photocraft-web && trunk build --release)
+          mkdir -p dist/release/stage/photocraft-web-ipad/fonts
+          cp -R dist/web/. dist/release/stage/photocraft-web-ipad/
+          if [ ! -f dist/release/stage/photocraft-web-ipad/fonts/manifest.txt ]; then
+            printf '# Optional served fonts manifest\n' > dist/release/stage/photocraft-web-ipad/fonts/manifest.txt
+          fi
+          cp packaging/web/_headers packaging/web/.htaccess dist/release/stage/photocraft-web-ipad/
+          find dist/release/stage/photocraft-web-ipad -type f \( -name '*.gz' -o -name '*.br' \) -delete
+          (cd dist/release/stage && zip -qr9 ../photocraft-web-ipad.zip photocraft-web-ipad)
+          ls -lh dist/web/*.wasm dist/release/photocraft-web-ipad.zip
+
+      - name: Upload PhotoCraft artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: photocraft-web-ipad
+          path: dist/release/photocraft-web-ipad.zip
+          retention-days: 7
+
+  # ───────────────────────────── VectorCraft ────────────────────────────
+  test-vectorcraft:
+    if: ${{ inputs.app == '' || inputs.app == 'all' || inputs.app == 'vectorcraft' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_PROFILE_TEST_STRIP: symbols
+    steps:
+      - name: Checkout quocan3105/vectorcraft (ipad-2020)
+        uses: actions/checkout@v4
+        with:
+          repository: quocan3105/vectorcraft
+          ref: ipad-2020
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+
+      - name: Cache Cargo test artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ipad-vectorcraft-test-v2
+          save-if: true
+          cache-on-failure: true
+
+      - name: Run vectorcraft-web unit tests
+        run: cargo test -p vectorcraft-web --locked
+
+  build-vectorcraft:
+    if: ${{ inputs.app == '' || inputs.app == 'all' || inputs.app == 'vectorcraft' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    outputs:
+      sha: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - name: Free disk space and add 16 GiB swap
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          size=$(( $(df --output=avail -B1G / | tail -n 1 | tr -dc '0-9') - 20 ))
+          if [ "$size" -gt 16 ]; then size=16; fi
+          if [ "$size" -ge 2 ]; then
+            sudo fallocate -l "${size}G" /craft-web-swap
+            sudo chmod 600 /craft-web-swap
+            sudo mkswap /craft-web-swap >/dev/null
+            sudo swapon /craft-web-swap
+            free -h
+          fi
+
+      - id: checkout
+        name: Checkout quocan3105/vectorcraft (ipad-2020)
+        uses: actions/checkout@v4
+        with:
+          repository: quocan3105/vectorcraft
+          ref: ipad-2020
+
+      - name: Checkout craft-fonts
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: storytold/craft-fonts
+          ref: 16bbfc3d451fad51971ca3f2a28c1e69e279b67c
+          path: craft-fonts
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo wasm artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ipad-vectorcraft-wasm-v2
+          save-if: true
+          cache-on-failure: true
+
+      - name: Install trunk
+        uses: storytold/craft-common-actions/actions/install-trunk@main
+        with:
+          trunk-version: "0.21.14"
+
+      - name: Build and package VectorCraft web bundle
+        env:
+          CRAFT_FONTS_DIR: ${{ hashFiles('craft-fonts/fonts/manifest.txt') != '' && format('{0}/craft-fonts', github.workspace) || '' }}
+          VECTORCRAFT_BUILD_SHA: ${{ steps.checkout.outputs.commit }}
+        run: |
+          set -euo pipefail
+          bash packaging/web/package.sh
+          zip_file=$(ls dist/release/vectorcraft-web-*.zip | head -n1)
+          zip -qd "$zip_file" '*.gz' '*.br' || true
+          cp "$zip_file" dist/release/vectorcraft-web-ipad.zip
+          ls -lh dist/web/*.wasm dist/release/vectorcraft-web-ipad.zip
+
+      - name: Upload VectorCraft artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vectorcraft-web-ipad
+          path: dist/release/vectorcraft-web-ipad.zip
+          retention-days: 7
+
+  # ───────────────────────────── LightCraft ─────────────────────────────
+  test-lightcraft:
+    if: ${{ inputs.app == '' || inputs.app == 'all' || inputs.app == 'lightcraft' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_PROFILE_TEST_STRIP: symbols
+    steps:
+      - name: Checkout quocan3105/lightcraft (ipad-2020)
+        uses: actions/checkout@v4
+        with:
+          repository: quocan3105/lightcraft
+          ref: ipad-2020
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+
+      - name: Cache Cargo test artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ipad-lightcraft-test-v2
+          save-if: true
+          cache-on-failure: true
+
+      - name: Run lightcraft-web unit tests
+        run: cargo test -p lightcraft-web --locked
+
+  build-lightcraft:
+    if: ${{ inputs.app == '' || inputs.app == 'all' || inputs.app == 'lightcraft' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    outputs:
+      sha: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - name: Free disk space and add 16 GiB swap
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          size=$(( $(df --output=avail -B1G / | tail -n 1 | tr -dc '0-9') - 20 ))
+          if [ "$size" -gt 16 ]; then size=16; fi
+          if [ "$size" -ge 2 ]; then
+            sudo fallocate -l "${size}G" /craft-web-swap
+            sudo chmod 600 /craft-web-swap
+            sudo mkswap /craft-web-swap >/dev/null
+            sudo swapon /craft-web-swap
+            free -h
+          fi
+
+      - id: checkout
+        name: Checkout quocan3105/lightcraft (ipad-2020)
+        uses: actions/checkout@v4
+        with:
+          repository: quocan3105/lightcraft
+          ref: ipad-2020
+
+      - name: Checkout craft-fonts
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: wasm32-unknown-unknown
+
+      - name: Install binaryen (wasm-opt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binaryen
+          wasm-opt --version
+
+      - name: Cache Cargo wasm artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ipad-lightcraft-wasm-v2
+          save-if: true
+          cache-on-failure: true
+
+      - name: Build and package LightCraft web bundle
+        env:
+          CRAFT_FONTS_DIR: ${{ hashFiles('craft-fonts/fonts/manifest.txt') != '' && format('{0}/craft-fonts', github.workspace) || '' }}
+          LIGHTCRAFT_BUILD_SHA: ${{ steps.checkout.outputs.commit }}
+        run: |
+          set -euo pipefail
+          bash packaging/web/package.sh
+          zip_file=$(ls dist/release/lightcraft-web-*.zip | head -n1)
+          zip -qd "$zip_file" '*.gz' '*.br' || true
+          cp "$zip_file" dist/release/lightcraft-web-ipad.zip
+          ls -lh target/web-site/*.wasm dist/release/lightcraft-web-ipad.zip
+
+      - name: Upload LightCraft artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lightcraft-web-ipad
+          path: dist/release/lightcraft-web-ipad.zip
+          retention-days: 7
+
+  # ────────────────────────────── CADCraft ──────────────────────────────
+  test-cadcraft:
+    if: ${{ inputs.app == '' || inputs.app == 'all' || inputs.app == 'cadcraft' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_PROFILE_TEST_STRIP: symbols
+    steps:
+      - name: Checkout quocan3105/cadcraft (ipad-2020)
+        uses: actions/checkout@v4
+        with:
+          repository: quocan3105/cadcraft
+          ref: ipad-2020
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+
+      - name: Cache Cargo test artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ipad-cadcraft-test-v2
+          save-if: true
+          cache-on-failure: true
+
+      - name: Run cadcraft-web unit tests
+        run: cargo test -p cadcraft-web --locked
+
+  build-cadcraft:
+    if: ${{ inputs.app == '' || inputs.app == 'all' || inputs.app == 'cadcraft' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+    outputs:
+      sha: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - name: Free disk space and add 16 GiB swap
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          size=$(( $(df --output=avail -B1G / | tail -n 1 | tr -dc '0-9') - 20 ))
+          if [ "$size" -gt 16 ]; then size=16; fi
+          if [ "$size" -ge 2 ]; then
+            sudo fallocate -l "${size}G" /craft-web-swap
+            sudo chmod 600 /craft-web-swap
+            sudo mkswap /craft-web-swap >/dev/null
+            sudo swapon /craft-web-swap
+            free -h
+          fi
+
+      - id: checkout
+        name: Checkout quocan3105/cadcraft (ipad-2020)
+        uses: actions/checkout@v4
+        with:
+          repository: quocan3105/cadcraft
+          ref: ipad-2020
+
+      - name: Checkout craft-fonts
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.100.0"
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo wasm artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ipad-cadcraft-wasm-v2
+          save-if: true
+          cache-on-failure: true
+
+      - name: Install trunk
+        uses: storytold/craft-common-actions/actions/install-trunk@main
+        with:
+          trunk-version: "0.21.14"
+
+      - name: Build and package CADCraft web bundle
+        env:
+          CRAFT_FONTS_DIR: ${{ hashFiles('craft-fonts/fonts/manifest.txt') != '' && format('{0}/craft-fonts', github.workspace) || '' }}
+          CADCRAFT_BUILD_SHA: ${{ steps.checkout.outputs.commit }}
+        run: |
+          set -euo pipefail
+          bash packaging/web/package.sh
+          zip_file=$(ls dist/release/cadcraft-web-*.zip | head -n1)
+          zip -qd "$zip_file" '*.gz' '*.br' || true
+          cp "$zip_file" dist/release/cadcraft-web-ipad.zip
+          ls -lh dist/web/*.wasm dist/release/cadcraft-web-ipad.zip
+
+      - name: Upload CADCraft artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cadcraft-web-ipad
+          path: dist/release/cadcraft-web-ipad.zip
+          retention-days: 7
+
+  # ──────────────────── Publish Release & Deploy Pages ──────────────────
+  publish:
+    needs:
+      - test-photocraft
+      - build-photocraft
+      - test-vectorcraft
+      - build-vectorcraft
+      - test-lightcraft
+      - build-lightcraft
+      - test-cadcraft
+      - build-cadcraft
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      P_SHA: ${{ needs.build-photocraft.outputs.sha }}
+      V_SHA: ${{ needs.build-vectorcraft.outputs.sha }}
+      L_SHA: ${{ needs.build-lightcraft.outputs.sha }}
+      C_SHA: ${{ needs.build-cadcraft.outputs.sha }}
+    steps:
+      - name: Download built web bundles
+        uses: actions/download-artifact@v4
+        with:
+          pattern: '*-web-ipad'
+          path: dist
+          merge-multiple: true
+
+      - name: Publish to ipad-web-latest release
+        run: |
+          set -euo pipefail
+          ls -lh dist/*.zip
+          notes="Craft Studio iPad Pro 2020 (A12Z, 6 GB RAM, 120 Hz ProMotion, Apple Pencil 2 240Hz, Magic Keyboard) + Galaxy Tab S8.\nCommits:\n- PhotoCraft: ${P_SHA:-unchanged}\n- VectorCraft: ${V_SHA:-unchanged}\n- LightCraft: ${L_SHA:-unchanged}\n- CADCraft: ${C_SHA:-unchanged}"
+          if gh release view ipad-web-latest -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload ipad-web-latest dist/*.zip -R "${{ github.repository }}" --clobber
+            gh release edit ipad-web-latest -R "${{ github.repository }}" --title "Craft Studio iPad Web (Latest)" --notes "$(printf '%b' "$notes")"
+          else
+            gh release create ipad-web-latest dist/*.zip \
+              -R "${{ github.repository }}" \
+              --target "${{ github.sha }}" \
+              --title "Craft Studio iPad Web (Latest)" \
+              --notes "$(printf '%b' "$notes")" \
+              --prerelease
+          fi
+
+      - name: Trigger GitHub Pages deploy
+        run: |
+          gh workflow run deploy.yml --ref main -R "${{ github.repository }}" || true

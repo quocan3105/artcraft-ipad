@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Craft Studio">
   <meta name="theme-color" content="#0b0d11">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="256x256" href="icons/photocraft-256.png">
   <link rel="apple-touch-icon" href="icons/photocraft-256.png">
   <link rel="manifest" href="manifest.webmanifest">
   <title>Craft Studio Tablet</title>
@@ -206,13 +208,14 @@
               <h2>VectorCraft</h2>
               <span class="app-tag">Illustrator UI</span>
             </div>
-            <p>Đồ họa vector, Pen/Bezier · S Pen Hover + nút hông &amp; Apple Pencil 2 · Khóa góc/Zoom · SIMD -O2</p>
+            <p>Đồ họa vector, Pen/Bezier · Apple Pencil 2 240 Hz &amp; S Pen · Panel-Hold 120 Hz · WASM siêu gọn · Share Sheet</p>
           </div>
         </a>
         <div class="app-presets">
+          <a class="chip" href="vector/?dpr=1.5&lock-angle=0">iPad 120Hz Mát · 0°</a>
           <a class="chip" href="vector/?scale=0.95&lock-angle=0">Tab 11" · Khóa 0°</a>
           <a class="chip" href="vector/?spen=eraser">Nút hông = Tẩy</a>
-          <a class="chip" href="vector/?scale=1.15">UI 115%</a>
+          <a class="chip" href="vector/?perf">Perf HUD</a>
         </div>
       </article>
 
@@ -224,10 +227,11 @@
               <h2>PhotoCraft</h2>
               <span class="app-tag">Photoshop UI</span>
             </div>
-            <p>Layer, Mask, PSD · WebGPU/WebGL2 · Khóa góc/Zoom · SIMD + Single-WASM Code Cache</p>
+            <p>Layer, Mask, PSD · Pencil 2 240 Hz + Chạm 2/3 ngón Undo/Redo · Tự lưu IndexedDB · WebGPU MemoryUsage</p>
           </div>
         </a>
         <div class="app-presets">
+          <a class="chip" href="photo/?dpr=1.5&lock-angle=0">iPad 120Hz Mát · 0°</a>
           <a class="chip" href="photo/?scale=0.95&lock-angle=0">Tab 11" · Khóa 0°</a>
           <a class="chip" href="photo/?spen=eraser">Nút hông = Tẩy</a>
           <a class="chip" href="photo/?perf">Perf HUD</a>
@@ -243,10 +247,11 @@
               <h2>LightCraft</h2>
               <span class="app-tag">Lightroom UI</span>
             </div>
-            <p>Chỉnh màu &amp; ảnh RAW đa luồng Web Workers + SIMD128 · Lưu OPFS/IDB · Khóa Zoom/Khung</p>
+            <p>Chỉnh màu &amp; RAW đa luồng SIMD128 · Kéo thanh trượt mượt + vuốt đổi ảnh · Lưu OPFS tự flush nền · Share Photos</p>
           </div>
         </a>
         <div class="app-presets">
+          <a class="chip" href="light/?dpr=1.5&lock-zoom">iPad 120Hz Mát · Zoom</a>
           <a class="chip" href="light/?scale=0.95&lock-zoom">Tab 11" · Khóa Zoom</a>
           <a class="chip" href="light/?lock-view">Khóa cứng khung</a>
           <a class="chip" href="light/?perf">Perf HUD</a>
@@ -261,10 +266,11 @@
               <h2>CADCraft</h2>
               <span class="app-tag">2D CAD · DWG/DXF</span>
             </div>
-            <p>Bản vẽ kỹ thuật 2D, Snaps, Constraints · WebGPU HighPerf · Khóa góc twist/Zoom/Khung</p>
+            <p>Bản vẽ kỹ thuật 2D, Snaps, Constraints · Apple Pencil 2 Palm Rejection · WebGPU MemoryUsage · Share DWG/PDF</p>
           </div>
         </a>
         <div class="app-presets">
+          <a class="chip" href="cad/?dpr=1.5&lock-angle=0">iPad 120Hz Mát · 0°</a>
           <a class="chip" href="cad/?scale=0.95&lock-angle=0">Tab 11" · Khóa 0°</a>
           <a class="chip" href="cad/?sample">Mở bản vẽ mẫu</a>
           <a class="chip" href="cad/?perf">Perf HUD</a>
@@ -274,15 +280,31 @@
 
     <section class="panel">
       <div class="tabs" id="tabBar">
-        <button class="tab-btn active" type="button" data-tab="apk">APK Native Tab S8 (4 Apps)</button>
+        <button class="tab-btn active" type="button" data-tab="ipad">iPad Pro 2020 Studio</button>
+        <button class="tab-btn" type="button" data-tab="apk">APK Native Tab S8 (4 Apps)</button>
         <button class="tab-btn" type="button" data-tab="mcp">MCP &amp; AI Prompt</button>
         <button class="tab-btn" type="button" data-tab="builds">Cloud Build (Web &amp; APK)</button>
-        <button class="tab-btn" type="button" data-tab="pen">Kiểm tra S Pen / Pencil</button>
-        <button class="tab-btn" type="button" data-tab="diag">Phần cứng &amp; Mẹo</button>
+        <button class="tab-btn" type="button" data-tab="pen">Kiểm tra Pencil 2 / S Pen</button>
+        <button class="tab-btn" type="button" data-tab="diag">Phần cứng &amp; Bộ nhớ</button>
+      </div>
+
+      <!-- Tab: iPad Pro 2020 Studio -->
+      <div class="tab-body active" id="tab-ipad">
+        <div class="tips">
+          <b>Chế độ tối ưu chuyên sâu cho iPad Pro 2020 (A12Z Bionic · 6 GB RAM · 120 Hz ProMotion · Apple Pencil 2 · Magic Keyboard):</b><br>
+          • <b>Chống nóng &amp; giữ 120 Hz ổn định:</b> dùng preset <code>?dpr=1.5</code> (giảm 44% điểm ảnh GPU mà nét vẫn sắc trên màn Retina 11"/12.9", tọa độ bút chính xác 100%).<br>
+          • <b>Siêu nhẹ RAM 6 GB (chống Safari JetSam):</b> WASM strip + size-opt (-45% đến -70% dung lượng), <code>wgpu MemoryUsage</code>, giới hạn 96 texture thumbnail LightCraft, tắt background prep toàn thư viện.<br>
+          • <b>Apple Pencil 2 &amp; Cử chỉ iPad:</b> 240 Hz <code>getCoalescedEvents()</code> không trễ, palm rejection an toàn <code>touchType="stylus"</code>, <b>chạm 2 ngón = Undo / 3 ngón = Redo</b> (PhotoCraft &amp; VectorCraft), vuốt ngang đổi ảnh &amp; kéo thanh trượt mượt (LightCraft).<br>
+          • <b>Chống mất bài &amp; Xuất thẳng ra Ảnh/Tệp:</b> PhotoCraft tự lưu IndexedDB khi chuyển app, LightCraft tự flush OPFS khi ẩn tab, xuất file gọi thẳng <b>iPadOS Share Sheet</b> (Lưu vào Ảnh, Tệp, AirDrop).
+        </div>
+        <div class="row">
+          <button id="persistBtn" class="btn primary" type="button">Khóa bộ nhớ bền vững (chống Safari xóa sau 7 ngày)</button>
+          <span id="storageStat" class="mono-list">Đang đọc dung lượng lưu trữ…</span>
+        </div>
       </div>
 
       <!-- Tab 0: Native ARM64 APKs for Galaxy Tab S8 -->
-      <div class="tab-body active" id="tab-apk">
+      <div class="tab-body" id="tab-apk">
         <div class="tips">
           <b>4 ứng dụng Android Native ARM64 tối ưu riêng cho Galaxy Tab S8</b> (Snapdragon 8 Gen 1 NEON/FP16/DOTPROD/LSE · Vulkan 1.3 Adreno 730 · 120 Hz · S Pen · Samsung DeX · mở file trực tiếp qua Android SAF &amp; My Files):
         </div>
@@ -330,23 +352,23 @@
       <!-- Tab 3: Stylus Probe -->
       <div class="tab-body" id="tab-pen">
         <div id="probeOut" class="mono-list">Chưa có sự kiện bút/ngón tay…</div>
-        <div id="probePad">Đưa đầu S Pen lơ lửng (Hover), nhấn nét hoặc bấm nút hông tại đây</div>
+        <div id="probePad">Vẽ bằng Apple Pencil 2 (kiểm tra lực nhấn, nghiêng &amp; 240 Hz coalesced) hoặc đưa đầu S Pen tại đây</div>
       </div>
 
       <!-- Tab 4: Diagnostics & Tips -->
       <div class="tab-body" id="tab-diag">
         <div id="diagOut" class="mono-list">Đang kiểm tra trình duyệt…</div>
         <div class="tips">
-          <b>Mẹo tối ưu cho Galaxy Tab S8 &amp; iPad Pro:</b><br>
-          • <b>Mở tức thì không cần Wi-Fi:</b> bấm <b>Tải sẵn offline (4 app)</b> 1 lần khi còn mạng, sau đó chọn <b>Thêm vào MH chính / Cài đặt ứng dụng</b>.<br>
-          • <b>Khóa khung xem:</b> thanh nổi góc dưới trái trong app cho phép khóa góc độ tùy chọn, khóa Zoom hoặc khóa cứng toàn khung.<br>
-          • <b>Tham số URL nhanh:</b> <code>?scale=0.95</code>, <code>?lock-angle=0</code>, <code>?lock-zoom</code>, <code>?lock-view</code>, <code>?spen=eraser</code>, <code>?perf</code>, <code>?webgl</code>, <code>?sample</code>.
+          <b>Mẹo tối ưu cho iPad Pro 2020 &amp; Galaxy Tab S8:</b><br>
+          • <b>Mở tức thì không cần Wi-Fi:</b> bấm <b>Tải sẵn offline (4 app)</b> 1 lần khi còn mạng, sau đó chọn <b>Chia sẻ → Thêm vào MH chính</b> trên Safari iPad để chạy toàn màn hình không thanh địa chỉ.<br>
+          • <b>Khóa khung xem:</b> thanh nổi chính giữa cạnh dưới trong app cho phép khóa góc độ tùy chọn, khóa Zoom hoặc khóa cứng toàn khung mà không che thanh công cụ.<br>
+          • <b>Tham số URL nhanh:</b> <code>?dpr=1.5</code>, <code>?scale=0.95</code>, <code>?lock-angle=0</code>, <code>?lock-zoom</code>, <code>?lock-view</code>, <code>?spen=eraser</code>, <code>?perf</code>, <code>?webgl</code>, <code>?sample</code>.
         </div>
       </div>
     </section>
 
     <footer>
-      <span>Bản tối ưu cá nhân cho Galaxy Tab S8 &amp; iPad Pro 2020 · Dựa trên mã nguồn mở PhotoCraft, VectorCraft, LightCraft &amp; CADCraft (MIT/Apache-2.0) của nhóm ArtCraft.</span>
+      <span>Bản tối ưu cá nhân cho iPad Pro 2020 &amp; Galaxy Tab S8 · Dựa trên mã nguồn mở PhotoCraft, VectorCraft, LightCraft &amp; CADCraft (MIT/Apache-2.0) của nhóm ArtCraft.</span>
       <code id="ver">Đang tải phiên bản…</code>
     </footer>
   </div>
@@ -358,20 +380,49 @@
       const isAndroid = /Android/i.test(ua);
       const isIpad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const isDeX = isAndroid && window.matchMedia('(pointer: fine)').matches && screen.width >= 1600;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
       $('deviceBadge').textContent = isAndroid
         ? (isDeX ? 'Samsung DeX · Chrome WebGPU · S Pen + Keyboard Lock' : 'Galaxy Tab S8 (Android) · S Pen Hover/Barrel · 120 Hz')
-        : (isIpad ? 'iPad Pro (iPadOS Safari) · Apple Pencil 2 · Magic Keyboard' : 'Desktop Browser · WebGPU / WebGL2 + SIMD128');
+        : (isIpad ? `iPad Pro (iPadOS Safari${isStandalone ? ' PWA' : ''}) · Apple Pencil 2 · Magic Keyboard` : 'Desktop Browser · WebGPU / WebGL2 + SIMD128');
 
-      // Tabs
+      // Tabs (auto-select APK Native Tab S8 on Android, iPad Pro 2020 Studio on iPad/Desktop)
       let buildsLoaded = false;
+      function activateTab(target) {
+        document.querySelectorAll('#tabBar .tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === target));
+        document.querySelectorAll('.tab-body').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
+        if (target === 'builds' && !buildsLoaded) { buildsLoaded = true; loadBuilds(); }
+      }
       document.querySelectorAll('#tabBar .tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.tab;
-          document.querySelectorAll('#tabBar .tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
-          document.querySelectorAll('.tab-body').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + target));
-          if (target === 'builds' && !buildsLoaded) { buildsLoaded = true; loadBuilds(); }
-        });
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab));
       });
+      if (isAndroid) activateTab('apk');
+
+      // Persistent Storage + Quota readout (critical on iPadOS Safari 7-day eviction protection)
+      async function refreshStorage() {
+        const el = $('storageStat');
+        if (!navigator.storage || !navigator.storage.estimate) {
+          el.textContent = 'Trình duyệt không báo cáo quota';
+          return;
+        }
+        try {
+          const [est, persisted] = await Promise.all([
+            navigator.storage.estimate(),
+            navigator.storage.persisted ? navigator.storage.persisted() : Promise.resolve(false),
+          ]);
+          const usedMb = ((est.usage || 0) / 1048576).toFixed(1);
+          const quotaMb = ((est.quota || 0) / 1048576).toFixed(0);
+          el.innerHTML = `Đã dùng <b>${usedMb} MB</b> / ${quotaMb} MB · Bền vững: <span class="${persisted ? 'ok' : 'warn'}">${persisted ? '✓ đã khóa' : 'chưa khóa'}</span>`;
+          if (persisted) $('persistBtn').textContent = '✓ Đã khóa bộ nhớ bền vững';
+        } catch (_) { el.textContent = 'Không đọc được dung lượng'; }
+      }
+      $('persistBtn').addEventListener('click', async () => {
+        if (navigator.storage && navigator.storage.persist) {
+          const ok = await navigator.storage.persist().catch(() => false);
+          $('persistBtn').textContent = ok ? '✓ Đã khóa bộ nhớ bền vững' : 'Thêm vào Màn hình chính để Safari cấp quyền bền vững';
+          refreshStorage();
+        }
+      });
+      refreshStorage();
 
       // MCP Prompt box
       const savedMcp = localStorage.getItem('craft_mcp_addr');
@@ -416,12 +467,13 @@
       });
       updatePrompt();
 
-      // Stylus probe
+      // Stylus probe (with 240 Hz Apple Pencil 2 getCoalescedEvents readout)
       const pad = $('probePad'), pout = $('probeOut');
       const reportPtr = (e) => {
         if (e.cancelable) e.preventDefault();
         const mode = e.buttons === 0 ? 'HOVER' : 'PRESS';
-        pout.innerHTML = `type: <span class="ok">${e.pointerType}</span> | ${e.type} (${mode}) | btn: <b>${e.button}</b> (${e.buttons}) | pressure: <b>${e.pressure.toFixed(3)}</b> | tilt: <b>(${e.tiltX}°, ${e.tiltY}°)</b>`;
+        const coal = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents().length : 0;
+        pout.innerHTML = `type: <span class="ok">${e.pointerType}</span> | ${e.type} (${mode}) | btn: <b>${e.button}</b> (${e.buttons}) | pressure: <b>${e.pressure.toFixed(3)}</b> | tilt: <b>(${e.tiltX}°, ${e.tiltY}°)</b> | coalesced: <b>${coal}</b>`;
       };
       for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) pad.addEventListener(ev, reportPtr, { passive: false });
       pad.addEventListener('contextmenu', (e) => { e.preventDefault(); pout.innerHTML += ' | <span class="warn">contextmenu chặn OK</span>'; });
@@ -429,9 +481,10 @@
       // Diagnostics
       const out = [];
       const row = (k, v, cls) => out.push(`${k}: <span class="${cls || ''}">${v}</span>`);
-      row('Nền tảng', isAndroid ? 'Android' : isIpad ? 'iPadOS' : navigator.platform, 'ok');
+      row('Nền tảng', isAndroid ? 'Android' : isIpad ? `iPadOS (${isStandalone ? 'PWA' : 'Safari'})` : navigator.platform, 'ok');
       row('Cảm ứng', navigator.maxTouchPoints + ' điểm', navigator.maxTouchPoints > 1 ? 'ok' : 'warn');
       row('HTTPS', isSecureContext ? 'có' : 'không', isSecureContext ? 'ok' : 'bad');
+      row('Web Share API', ('share' in navigator && 'canShare' in navigator) ? 'có (xuất thẳng Photos/Files)' : 'không (<a download>)', ('share' in navigator) ? 'ok' : 'warn');
       row('Keyboard Lock', ('keyboard' in navigator && 'lock' in navigator.keyboard) ? 'có (Chrome fullscreen)' : 'không (Safari)', ('keyboard' in navigator && 'lock' in navigator.keyboard) ? 'ok' : 'warn');
       let gpu = 'không có → WebGL2', gcls = 'warn';
       if ('gpu' in navigator) {
@@ -453,11 +506,19 @@
       if ('serviceWorker' in navigator) {
         try {
           const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
-          swStatus = reg.active ? 'đã bật (SWR offline v5)' : 'đang kích hoạt…';
+          swStatus = reg.active ? 'đã bật (SWR offline v6)' : 'đang kích hoạt…';
           navigator.serviceWorker.addEventListener('message', (ev) => {
-            if (ev.data && ev.data.type === 'CACHE_CLEARED') location.reload();
-            if (ev.data && ev.data.type === 'PREWARM_DONE') {
+            if (!ev.data) return;
+            if (ev.data.type === 'CACHE_CLEARED') location.reload();
+            if (ev.data.type === 'PREWARM_PROGRESS') {
+              $('prewarmBtn').textContent = `⏳ ${ev.data.app} (${ev.data.done}/${ev.data.total})…`;
+            }
+            if (ev.data.type === 'PREWARM_DONE') {
               $('prewarmBtn').textContent = `✓ Đã lưu offline (VC:${ev.data.vectorFiles} PC:${ev.data.photoFiles} LC:${ev.data.lightFiles||0} CAD:${ev.data.cadFiles||0})`;
+              refreshStorage();
+            }
+            if (ev.data.type === 'APP_UPDATED') {
+              $('clearCache').textContent = '✨ Có bản mới — chạm để tải lại';
             }
           });
         } catch (e) { swStatus = 'lỗi: ' + e.message; }
